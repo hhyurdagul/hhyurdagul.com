@@ -772,10 +772,10 @@ body[data-section="home"] {
     border-radius: var(--radius);
   }
 
-  /* Demos need more room than prose: widen past the column, centred on it.
-     100vw counts the scrollbar, hence the extra margin. */
+  /* Demos get a little more room than prose: they overhang the column by
+     2rem a side. 100vw counts the scrollbar, hence the extra margin. */
   & .demo {
-    --demo-width: min(52rem, 100vw - 3rem);
+    --demo-width: min(44rem, 100vw - 3rem);
     width: var(--demo-width);
     margin-inline: calc((100% - var(--demo-width)) / 2);
     margin-block: 2.5rem;

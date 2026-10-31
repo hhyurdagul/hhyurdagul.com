@@ -53,31 +53,42 @@ h1, h2, h3, h4 { margin: 0; }
   border-radius: 18px;
   background: var(--page);
   color: var(--text);
-  font: 400 15px/1.6 var(--sans);
+  font: 400 14px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
   box-shadow: 0 10px 40px rgb(24 26 60 / 0.12);
   text-align: left;
 }
 .wrap { width: 100%; max-width: var(--col); margin-inline: auto; padding-inline: 20px; }
 
-/* ------------------------------------------------------------ header */
+/* ------------------------------------------------------------ scenario */
 
-.top { background: var(--card); border-bottom: 1px solid var(--border); }
-.picker { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: center; padding-block: 12px; }
-.picker-k { color: var(--muted); font-size: 12px; font-weight: 600; }
-.opts { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface); }
+/* The scenario is chosen in the intro sentence: each underlined phrase opens
+   a short menu, so the demo needs no selector bar. */
+.choose { margin-bottom: 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.choice { position: relative; display: inline-block; }
+.choice-btn { padding: 1px 6px 1px 9px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; line-height: 1.5; }
+.choice-btn::after { content: "▾"; display: inline-block; margin-left: 4px; font-size: 0.75em; opacity: 0.8; }
+.choice-btn:hover, .choice-btn[aria-expanded="true"] { border-color: var(--accent); }
+.menu { position: absolute; top: calc(100% + 6px); left: -8px; z-index: 20; display: grid; gap: 2px; width: max-content; min-width: 12rem; max-width: min(22rem, 100cqw - 24px); padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: 0 8px 28px rgb(24 26 60 / 0.16); letter-spacing: 0; }
+.menu[hidden] { display: none; }
+.menu-item { position: relative; display: grid; gap: 1px; padding: 7px 12px 7px 30px; border: 0; border-radius: 8px; background: none; text-align: left; }
+.menu-item:hover { background: var(--surface); }
+.menu-item[aria-checked="true"] { background: var(--accent-soft); }
+.menu-item[aria-checked="true"]::before { content: "✓"; position: absolute; top: 7px; left: 11px; color: var(--accent-ink); font-size: 13px; font-weight: 800; }
+.menu-item[aria-checked="true"] b { color: var(--accent-ink); }
+.menu-item b { font-size: 13.5px; font-weight: 600; }
+.menu-item span { color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
 .opt { padding: 5px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.35; }
 .opt:hover { color: var(--text); }
 .opt[aria-pressed="true"] { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgb(24 26 60 / 0.12); }
-.blurb { grid-column: 2; color: var(--muted); font-size: 12.5px; }
 
-/* The picker scrolls away; only the step progress stays pinned. */
+/* Only the step progress stays pinned while the stage scrolls with the page. */
 .progress { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--border); }
 .progress[hidden] { display: none; }
-.prog-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 9px; font-size: 13px; }
-.prog-row b { font-weight: 650; }
-.prog-row .muted { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.segs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 8px 0 10px; }
+.prog-row { display: flex; align-items: center; gap: 12px; padding-block: 9px; font-size: 13px; }
+.prog-row b { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.prog-row .muted { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.segs { display: grid; flex: none; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 8rem; margin-left: auto; }
 .seg { height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--border); }
 .seg.done { background: color-mix(in srgb, var(--accent) 45%, white); }
 .seg.current { background: var(--accent); }
@@ -85,35 +96,36 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* ------------------------------------------------------------ main */
 
-main { min-height: 30rem; padding: 26px 0 32px; }
+main { min-height: 24rem; padding: 18px 0 22px; }
 .reveal { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .eyebrow { color: var(--accent); font-size: 12.5px; font-weight: 650; letter-spacing: 0.01em; }
-.head .t1 { margin: 6px 0 10px; font-size: 26px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; }
-.head .t2 { margin: 6px 0 8px; font-size: 24px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
-.lede { color: var(--muted); font-size: 15.5px; }
-.card { margin-top: 20px; padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.head { position: relative; z-index: 2; }
+.head .t1 { margin: 4px 0 6px; font-size: 22px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
+.head .t2 { margin: 4px 0 6px; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+.lede { color: var(--muted); font-size: 14.5px; }
+.card { margin-top: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
 .card-label { margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
 .small { color: var(--muted); font-size: 12.5px; }
 .illus { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.02em; text-transform: none; vertical-align: 1px; }
 
-.result { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: var(--soft-bg, var(--accent-soft)); font-size: 15px; }
-.result .big { flex: none; color: var(--ink, var(--accent-ink)); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.result { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--soft-bg, var(--accent-soft)); font-size: 14px; }
+.result .big { flex: none; color: var(--ink, var(--accent-ink)); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .result.ok { --soft-bg: var(--ok-soft); --ink: var(--ok); }
 .result.warn { --soft-bg: var(--warn-soft); --ink: var(--warn); }
 .result.bad { --soft-bg: var(--bad-soft); --ink: var(--bad); }
 
-.why { margin-top: 16px; padding: 14px 18px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px 14px 14px 4px; background: var(--card); }
+.why { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px; background: var(--card); }
 .why-k { color: var(--muted); font-size: 11.5px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
 .why-main { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
-.why-main b { flex: none; color: var(--accent-ink); font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.why-main b { flex: none; color: var(--accent-ink); font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
 .why details { margin-top: 8px; }
 .why summary, .mech summary { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
 .why summary::-webkit-details-marker, .mech summary::-webkit-details-marker { display: none; }
 .why summary::after, .mech summary::after { content: "▾"; font-size: 11px; transition: transform 0.2s; }
 details[open] > summary::after { transform: rotate(180deg); }
-.why details > div { display: grid; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 14px; }
-.mech { margin-top: 14px; }
+.why details > div { display: grid; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 13.5px; }
+.mech { margin-top: 12px; }
 .mech > div { display: grid; gap: 14px; margin-top: 12px; padding: 16px; border-radius: 14px; background: var(--surface); }
 .mech h4 { margin-bottom: 8px; font-size: 13px; font-weight: 650; }
 
@@ -123,12 +135,12 @@ details[open] > summary::after { transform: rotate(180deg); }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 16px;
+  padding: 7px 14px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--card);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.15s, box-shadow 0.2s, opacity 0.2s;
@@ -141,7 +153,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 @keyframes count { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .pulse { animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
-.note { margin-top: 16px; }
+.note { margin-top: 12px; }
 .try { margin-top: 14px; color: var(--accent-ink); font-size: 14px; font-weight: 600; }
 
 /* photo: every scene is an inline SVG in a rounded frame */
@@ -267,7 +279,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 /* ------------------------------------------------------------ nav */
 
 .nav { position: sticky; bottom: 0; z-index: 10; background: rgb(255 255 255 / 0.94); border-top: 1px solid var(--border); backdrop-filter: blur(8px); }
-.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; }
 .switch { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; cursor: pointer; user-select: none; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
 .switch span { position: relative; width: 32px; height: 18px; border-radius: 999px; background: #D3D6E2; transition: background 0.2s; }
@@ -278,14 +290,13 @@ details[open] > summary::after { transform: rotate(180deg); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container (max-width: 640px) {
-  .picker { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .blurb { grid-column: auto; }
   .opt { padding: 5px 6px; font-size: 12.5px; }
+  .segs { width: 5.5rem; }
   .prog-row .muted { display: none; }
   .wrap { padding-inline: 14px; }
-  .card { padding: 16px; }
-  .head .t1 { font-size: 22px; }
-  .head .t2 { font-size: 21px; }
+  .head .t1 { font-size: 20px; }
+  .head .t2 { font-size: 18px; }
+  .choose { font-size: 15px; }
   .paths, .gets { grid-template-columns: minmax(0, 1fr); }
   .bar-row { grid-template-columns: minmax(0, 1fr) 4.2rem; gap: 4px 10px; font-size: 13px; }
   .bar-row .label { grid-column: 1 / -1; }
@@ -307,20 +318,8 @@ details[open] > summary::after { transform: rotate(180deg); }
 }
 </style>
 <div class="app">
-  <header class="top">
-    <div class="wrap picker">
-      <span class="picker-k" id="groups-k">Dataset</span>
-      <div class="opts" role="group" aria-labelledby="groups-k" id="groups"></div>
-      <span class="picker-k" id="examples-k">Photo</span>
-      <div class="opts" role="group" aria-labelledby="examples-k" id="examples"></div>
-      <p class="blurb" id="blurb"></p>
-    </div>
-  </header>
   <div class="progress" id="progress" hidden>
-    <div class="wrap">
-      <div class="prog-row"><b id="prog-title"></b><span class="muted" id="prog-photo"></span></div>
-      <div class="segs" id="segs" role="group" aria-label="Steps"></div>
-    </div>
+    <div class="wrap prog-row"><b id="prog-title"></b><span class="muted" id="prog-photo"></span><div class="segs" id="segs" role="group" aria-label="Steps"></div></div>
   </div>
 
   <main><div class="wrap" id="stage"></div></main>
@@ -352,11 +351,11 @@ root.append(template.content.cloneNode(true));
 const K = 8;
 
 const GROUPS = [
-  { id: "controlled", label: "Controlled",
+  { id: "controlled", label: "Controlled", say: "a controlled photo",
     blurb: "One species, one fixed camera distance. The setup itself turns out to be a ruler." },
-  { id: "zoomed", label: "Zoomed",
+  { id: "zoomed", label: "Zoomed", say: "a zoomed copy",
     blurb: "Each photo three times: original, a center crop enlarged back to full size (zoomed in), and a downscaled copy (zoomed out). Same fish, different pixel lengths." },
-  { id: "outdoor", label: "Outdoor",
+  { id: "outdoor", label: "Outdoor", say: "an outdoor photo",
     blurb: "Angling photos with the species from the catch record. No fixed setup at all." },
 ];
 
@@ -607,19 +606,57 @@ const gated = () => S.phase === "pipeline" && steps()[S.step].key === "result" &
 
 /* ------------------------------------------------------------- chrome */
 
-function renderPicker() {
+function closeMenus() {
+  for (const c of root.querySelectorAll(".choice")) {
+    c.querySelector(".menu").hidden = true;
+    c.querySelector(".choice-btn").setAttribute("aria-expanded", "false");
+  }
+}
+
+// One underlined phrase of the intro sentence. It opens a menu of `items`
+// ({label, sub, on, pick}), shifted left if it would leave the card.
+function choice(text, name, items) {
+  const btn = h("button", { class: "choice-btn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", title: `Change ${name.toLowerCase()}` }, text);
+  const menu = h("span", { class: "menu", role: "menu", "aria-label": name, hidden: true }, items.map((it) => {
+    const b = h("button", { class: "menu-item", type: "button", role: "menuitemradio", "aria-checked": String(it.on) }, h("b", {}, it.label), it.sub ? h("span", {}, it.sub) : null);
+    b.onclick = () => { closeMenus(); if (!it.on) it.pick(); };
+    return b;
+  }));
+  btn.onclick = () => {
+    const open = menu.hidden;
+    closeMenus();
+    if (!open) return;
+    menu.hidden = false;
+    menu.style.left = "";
+    btn.setAttribute("aria-expanded", "true");
+    const app = root.querySelector(".app").getBoundingClientRect();
+    const box = menu.getBoundingClientRect();
+    const over = Math.min(box.right - app.right + 12, box.left - app.left - 12);
+    if (over > 0) menu.style.left = `${-8 - over}px`;
+    menu.querySelector('[aria-checked="true"]').focus();
+  };
+  const wrap = h("span", { class: "choice" }, btn, menu);
+  wrap.onkeydown = (e) => {
+    if (menu.hidden) return;
+    if (e.key === "Escape") { closeMenus(); btn.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const list = [...menu.children];
+      const i = list.indexOf(root.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
+      list[(i + list.length) % list.length].focus();
+    }
+  };
+  return wrap;
+}
+
+// The scenario is picked inside the intro sentence instead of a selector bar.
+function scenarioLine(lead) {
   const s = cur();
-  $("groups").replaceChildren(...GROUPS.map((g) => {
-    const b = h("button", { class: "opt", type: "button", "aria-pressed": String(g.id === s.group) }, g.label);
-    b.onclick = () => select(SCENARIOS.findIndex((t) => t.group === g.id));
-    return b;
-  }));
-  $("examples").replaceChildren(...SCENARIOS.map((x, i) => [x, i]).filter(([x]) => x.group === s.group).map(([x, i]) => {
-    const b = h("button", { class: "opt", type: "button", "aria-pressed": String(i === S.sc) }, x.chip);
-    b.onclick = () => select(i);
-    return b;
-  }));
-  $("blurb").textContent = groupOf(s).blurb;
+  return h("p", { class: "choose" }, lead,
+    choice(groupOf(s).say, "Dataset", GROUPS.map((g) => ({ label: g.label, sub: g.blurb, on: g.id === s.group, pick: () => select(SCENARIOS.findIndex((t) => t.group === g.id)) }))),
+    ": ",
+    choice(s.chip, "Photo", SCENARIOS.map((x, i) => [x, i]).filter(([x]) => x.group === s.group).map(([x, i]) => ({ label: x.chip, on: i === S.sc, pick: () => select(i) }))),
+    ".");
 }
 
 function renderProgress() {
@@ -649,7 +686,7 @@ function updateNav() {
   }
   const list = steps();
   const key = list[S.step].key;
-  back.disabled = S.step === 0;
+  back.disabled = false;
   next.disabled = false;
   if (S.busy) next.textContent = "Skip animation";
   else if (gated()) { next.textContent = "Try the zoom ↑"; next.disabled = true; }
@@ -949,7 +986,6 @@ function select(i, scroll = true) {
   stopCountdown();
   const tk = ++S.token;
   Object.assign(S, { sc: i, phase: "shoot", step: 0, reached: -1, ready: false, tried: false, zoom: SCENARIOS[i].zoom || 1, busy: false, fast: false });
-  renderPicker();
   renderProgress();
   const view = renderShoot();
   updateNav();
@@ -959,7 +995,6 @@ function select(i, scroll = true) {
 
 function renderShoot() {
   const s = cur();
-  const g = groupOf(s);
   const zoomed = s.group === "zoomed";
   const p = photo(s, { zoom: 1 });
   p.zg.style.transition = "transform 1.4s cubic-bezier(0.3, 0.9, 0.25, 1), opacity 0.6s";
@@ -972,8 +1007,9 @@ function renderShoot() {
   const caption = h("span", {}, zoomed ? "Original photo" : s.ref);
   $("stage").replaceChildren(
     h("div", { class: "head reveal" },
-      h("p", { class: "eyebrow" }, "Interactive walkthrough · ", g.label),
+      h("p", { class: "eyebrow" }, "Interactive walkthrough"),
       h("h3", { class: "t1" }, "Measure a fish from one photo"),
+      scenarioLine("Follow "),
       h("p", { class: "lede" }, zoomed
         ? "Each source photo stays original, is center-cropped and enlarged, or is downscaled as a whole. The downscaled copy keeps the same framing and has fewer pixels."
         : "Take the photo below, then follow what each model extracts from it and how the length is estimated.")),
@@ -1526,7 +1562,10 @@ RENDER.recap = async function (stage, s, wait) {
 $("next").onclick = () => { stopCountdown(); advance(); };
 $("back").onclick = () => {
   stopCountdown();
-  if (S.phase === "pipeline" && S.step > 0) go(S.step - 1);
+  if (S.phase !== "pipeline") return;
+  // Back from the first step returns to the start, where the scenario is picked.
+  if (S.step > 0) go(S.step - 1);
+  else select(S.sc);
 };
 $("auto").onchange = (e) => {
   S.auto = e.target.checked;
@@ -1540,9 +1579,14 @@ for (const ev of ["wheel", "touchmove"]) {
 // while the zoom slider has focus (arrows move the slider there).
 host.addEventListener("keydown", (e) => {
   const t = e.composedPath()[0];
-  if (e.altKey || e.ctrlKey || e.metaKey || t.closest?.("summary") || t.matches?.("input[type=range]")) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || t.closest?.("summary, .choice") || t.matches?.("input[type=range]")) return;
   if (e.key === "ArrowRight" && !$("next").disabled) { e.preventDefault(); $("next").click(); }
   if (e.key === "ArrowLeft" && !$("back").disabled) { e.preventDefault(); $("back").click(); }
+});
+
+// A press anywhere outside an open menu closes it.
+document.addEventListener("pointerdown", (e) => {
+  if (!e.composedPath().some((n) => n.classList?.contains("choice"))) closeMenus();
 });
 
 select(0, false);
