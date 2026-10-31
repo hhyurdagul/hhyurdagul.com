@@ -3,11 +3,7 @@
 Writes static/images/projects/mdsai-card.png: past tickets as coloured
 clusters, a new ticket landing among them, the cited draft it produces, and
 the headline result. Colours follow the MdsAI demo; type is the site's own.
-Run from the repository root, in the same environment as `nix run .#og-cards`:
-
-    PLAYWRIGHT_BROWSERS_PATH=$(nix eval --raw nixpkgs#playwright-driver.browsers.outPath) \
-    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (ps: [ ps.playwright ])' \
-      -c python3 scripts/mdsai-card.py
+Run with `nix run .#mdsai-card` from the repository root.
 """
 import math
 import pathlib
@@ -23,7 +19,7 @@ W, H = 1200, 900
 
 HEADLINE = "15.5 h → 2.4 h"
 SUBLINE = "median first reply, before and after MdsAI"
-EYEBROW = "MdsAI · 60+ municipalities"
+EYEBROW = "MdsAI · 84 municipalities"
 
 # Cluster centres and colours from the demo's category map.
 CLUSTERS = [

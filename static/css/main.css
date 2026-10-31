@@ -103,9 +103,7 @@
   --muted: color-mix(in srgb, var(--text) 85%, var(--bg));
   --prose: var(--text);
   --accent: light-dark(#285B8F, #8AAFE0);
-  --code-bg: var(--surface);
   --selection: color-mix(in srgb, var(--bg), var(--accent) 25%);
-  --window-shadow: light-dark(rgb(15 25 45 / 0.18), rgb(0 0 0 / 0.65));
 
   --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -138,7 +136,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-:is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote) {
+:is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
   margin: 0;
 }
 
@@ -147,11 +145,11 @@ body {
   list-style: none;
 }
 
-:is(img, svg, video) {
+:is(img, svg) {
   max-width: 100%;
 }
 
-:is(img, video) {
+img {
   height: auto;
 }
 
@@ -447,8 +445,7 @@ body[data-section="home"] {
     transition: color 150ms;
   }
 
-  & a.row:hover .row-main,
-  & a.row[aria-current] .row-main {
+  & a.row:hover .row-main {
     color: var(--accent);
   }
 
@@ -493,8 +490,8 @@ body[data-section="home"] {
 
 /* ---------------------------------------------------------------- projects */
 
-/* Screenshots sit on a small mat: tall captures hang from the top, while
-   wide ones float centred. These are the pre-removal project cards. */
+/* The image fills the card. The 5:3 frame crops the 2:1 demo captures to
+   their middle, dropping the page margins around the demo. */
 .card {
   display: grid;
   align-content: start;
@@ -505,7 +502,7 @@ body[data-section="home"] {
   }
 
   &:hover .card-frame img {
-    transform: translateY(-0.25rem);
+    transform: scale(1.03);
   }
 
   &:hover .card-name {
@@ -514,51 +511,22 @@ body[data-section="home"] {
 }
 
 .card-frame {
-  --pad: clamp(0.875rem, 7%, 1.5rem);
-
-  position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 3;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   background: var(--mat);
   transition: border-color 200ms;
 
   & img {
-    position: absolute;
-    left: var(--pad);
-    width: calc(100% - var(--pad) * 2);
-    height: auto;
-    border-radius: 0.375rem;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 14px 30px -18px var(--window-shadow);
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
     transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-
-  &.is-tall img {
-    top: var(--pad);
-    min-height: calc(100% - var(--pad) + 1px);
-    object-fit: cover;
-    object-position: top center;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-  }
-
-  &.is-wide img {
-    top: 50%;
-    translate: 0 -50%;
-  }
-
-  &.is-text {
-    display: grid;
-    place-items: center;
-  }
-}
-
-.card-mark {
-  color: var(--text-2);
-  font: 500 1.5rem/1.1 var(--font-serif);
 }
 
 .card-title {
@@ -682,7 +650,7 @@ body[data-section="home"] {
     margin-top: 1.25rem;
   }
 
-  & :is(h2, h3, h4, h5, h6) {
+  & :is(h2, h3, h4) {
     color: var(--text);
     font-weight: 500;
     line-height: 1.3;
@@ -700,12 +668,12 @@ body[data-section="home"] {
     font-size: 1.25rem;
   }
 
-  & :is(h4, h5, h6) {
+  & h4 {
     margin-top: 1.75rem;
     font-size: 1.0625rem;
   }
 
-  & :is(h2, h3, h4, h5, h6) + * {
+  & :is(h2, h3, h4) + * {
     margin-top: 0.875rem;
   }
 
@@ -724,50 +692,13 @@ body[data-section="home"] {
     padding-left: 1.5rem;
   }
 
-  & li + li,
-  & li > :is(ul, ol),
-  & li > p + p {
+  & li + li {
     margin-top: 0.5rem;
   }
 
-  & dt {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  & dd {
-    margin-left: 1.25rem;
-  }
-
-  & dd + dt {
-    margin-top: 1rem;
-  }
-
-  & blockquote {
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--accent);
-    color: var(--text-2);
-  }
-
-  & blockquote > * + * {
-    margin-top: 1rem;
-  }
-
-  & hr {
-    margin-block: 2.5rem;
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-
-  & :is(img, video) {
+  & img {
     display: block;
     margin-inline: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-
-  & iframe {
-    max-width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
@@ -920,55 +851,13 @@ body[data-section="home"] {
     font-weight: 600;
   }
 
-  & :not(pre) > code {
+  & code {
     padding: 0.15em 0.35em;
     border-radius: 0.25rem;
     background: var(--surface-2);
     color: var(--accent);
     font: 400 0.8em/1.6 var(--font-mono);
     overflow-wrap: anywhere;
-  }
-
-  & pre {
-    position: relative;
-    max-width: 100%;
-    margin-bottom: 0;
-    padding: 1.125rem;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--code-bg);
-    color: var(--prose);
-    font: 400 0.8125rem/1.75 var(--font-mono);
-    tab-size: 2;
-    overflow-wrap: normal;
-  }
-
-  & pre:has(> code[data-lang]) {
-    padding-top: 2.75rem;
-  }
-
-  & pre code {
-    font: inherit;
-  }
-
-  & pre code[data-lang]::before {
-    content: attr(data-lang);
-    position: absolute;
-    inset: 0 0 auto 0;
-    padding: 0.5rem 1.125rem;
-    border-bottom: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.625rem;
-  }
-
-  & .footnote-definition {
-    color: var(--text-2);
-    font-size: 0.875rem;
-  }
-
-  & .footnote-definition p {
-    display: inline;
   }
 }
 
@@ -1058,6 +947,53 @@ body[data-section="home"] {
 .engagements[open] > summary::after,
 .engagement[open] > summary::after {
   content: "−";
+}
+
+/* Method notes fold the caveats behind a result; same affordance as the
+   engagement list, but the body keeps prose lists and tables. */
+.method-notes {
+  border-block: 1px solid var(--border);
+
+  & > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding-block: 0.875rem;
+    color: var(--text);
+    font: 500 0.9375rem/1.55 var(--font-sans);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "+";
+      flex: none;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  &[open] > summary::after {
+    content: "−";
+  }
+}
+
+.method-notes-body {
+  padding-bottom: 1.5rem;
+  font-size: 1rem;
+
+  & > * + * {
+    margin-top: 1rem;
+  }
 }
 
 .engagement-group {

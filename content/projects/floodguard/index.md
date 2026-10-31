@@ -1,53 +1,52 @@
 +++
 title = "FloodGuard — River and Flood Forecasting"
 description = "AI river-discharge forecasting for FloodGuard, Via-Su's flood early-warning platform, running in national, Istanbul and Kocaeli warning systems, with station-level backtests on high-flow hours against persistence."
-date = 2024-09-21
+date = 2026-09-07
 updated = 2026-10-31
 weight = 2
-aliases = ["/projects/teus/"]
 
 [extra]
 short_title = "FloodGuard"
-monogram = "FG"
-card_description = "Hourly river-discharge forecasting running in three flood early-warning systems. Flood-peak errors stay under 10% outside small, flashy basins; on every top-1% hour the selected GRU beats persistence at 3 of 4 evaluable stations, but none passes the 10% gate yet."
-kind = "project"
+card_description = "River-discharge forecasts running in a national and two city flood warning systems."
 status = "Deployed · Active R&D"
-role = "Lead Engineer"
+role = "Senior ML Engineer · R&D Lead"
 showcase = true
 repo_url = "https://github.com/hhyurdagul/Teus"
 product_url = "https://www.via-su.com/tr/floodguard/"
-stack = ["Python", "PyTorch", "scikit-learn", "Polars", "FastAPI"]
+stack = ["Python", "PyTorch", "NeuralForecast", "StatsForecast", "scikit-learn", "Polars", "FastAPI"]
 screenshot = "images/projects/floodguard-demo.png"
 screenshot_alt = "Illustrative FloodGuard walkthrough: observed discharge at D22A114 rising to 72 m³/s, the traced seq2seq forecast, and synthetic seasonal-naive and Ridge lines."
 +++
 
 [FloodGuard](https://www.via-su.com/tr/floodguard/) is the flood forecasting
-and early-warning platform of Via-Su, Universal's water company. Its AI side
-forecasts hourly river discharge and evaluates models specifically on the rare
-high-flow events that average scores hide. It runs in three warning systems:
+and early-warning platform of Via-Su, a sister company of
+[Universal Software](https://uni-yaz.com). Its AI side forecasts hourly river
+discharge and evaluates models specifically on the rare high-flow events that
+average scores hide. The AI forecasts run in three warning systems:
 
 - **TATUS**, the flood forecasting and early-warning system of Türkiye's
   Ministry of Agriculture and Forestry
 - **İTEUS**, İSKİ's Istanbul flood early-warning system
-- **Kocaeli İSU**, for the Sarıdere basin
+- **Kocaeli İSU**, Kocaeli's water and sewerage administration
 
-The R&D is TÜBİTAK 1832 project 3248302 (Green Transformation in Industry, 2024-2
-call). The code started as Teus, which is still the repository's name.
+The R&D is TÜBİTAK 1832 project 3248302 (Green Transformation in Industry,
+2024-2 call) and started in mid-2025. The code began as Teus, which is still
+the repository's name.
 
 I lead the AI side end to end: the forecasting design, data, models,
-evaluation, and serving. I worked with Via-Su's hydrology engineers and my own
-engineers, five people in total.
+evaluation, and serving. I lead five people: one ML engineer, two software
+engineers and two Via-Su hydrology engineers.
 
-Peak errors on flood events stay under 10% at stations like D22A114 in the
-older seq2seq event runs; small, flashy basins such as D08A084 are the exception
-(below). Scored on every top-1% high-flow hour, a stricter test, the
-station-selected GRU beats persistence at three of the four GRU stations with
-high-flow test hours (27.6% vs 44.3% high-flow MAPE at D13A074), but no station
-meets the newer campaign's high-flow-hour accuracy gate yet.
+The attention seq2seq models in production were tested on selected flood
+events at five stations with observed rainfall, scoring 8% to 87% thresholded
+MAPE (below). A newer campaign scores every top-1% high-flow hour against
+persistence: the station-selected GRU beats it at three of the four GRU
+stations with high-flow test hours (27.6% vs 44.3% high-flow MAPE at D13A074),
+but no station meets the campaign's accuracy gate yet.
 
 {{ demo(name="floodguard") }}
 
-{{ figure(src="assets/d22a114-flood-forecast.png", alt="Seq2seq forecast closely tracking observed discharge as station D22A114 rises from about 5 to 72 cubic meters per second", caption="Station D22A114, July 2023: a seq2seq forecast (orange), issued once before the event day and covering its 24 hours, against observed discharge (blue) as the river rose from about 5 to 72 m³/s in four hours. A selected event, not a campaign-wide score. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Debi* = discharge, *Değer* = value, *Tarih* = date.") }}
+{{ figure(src="assets/d22a114-flood-forecast.png", alt="Seq2seq forecast matching the size and hour of a 72 cubic meters per second peak at station D22A114, with its rise about an hour late", caption="Station D22A114, July 2023: an attention seq2seq forecast (orange), issued at the start of the day for the next 24 hours with that day's observed rainfall as input, against observed discharge (blue) as the river rose from about 5 to 72 m³/s in four hours. It matches the peak's size and hour but rises about an hour late; thresholded MAPE on this event is 8.8%. A selected event, not a campaign-wide score. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Debi* = discharge, *Değer* = value, *Tarih* = date.") }}
 
 ## The problem
 
@@ -60,12 +59,12 @@ Floods are rare and fast, which creates three traps:
 - Flashy basins go from baseflow to peak within hours, so discharge history
   alone gives little warning; rainfall has to be an input.
 - Ordinary MAPE explodes near zero flow. FloodGuard reports **thresholded MAPE**,
-  scored only on hours above a station's discharge-quantile threshold.
+  scored only on hours above a station's 99th-percentile (P99) discharge.
 
 ## What it does
 
-- Compares classical and neural models, from Ridge baselines to a seq2seq LSTM
-  with attention and GRUs, on discharge and basin-weighted rainfall.
+- Compares classical and neural models, from Ridge, MLP and LSTM baselines to a
+  seq2seq LSTM with attention and GRUs, on discharge and basin-weighted rainfall.
 - Scores peak-event windows with expanding-window backtests, separately from
   ordinary flow.
 - Writes every completed, persisted run's predictions, metrics, plots, fitted
@@ -73,9 +72,10 @@ Floods are rare and fast, which creates three traps:
 - Serves checkpoints that pass loading and input-contract checks through a
   FastAPI forecast service.
 
-Older event runs issued 24- and 72-hour forecasts with the seq2seq model: at
-origin t the model reads t − 168 to t and predicts every hour from t + 1 to
-t + 24, or to t + 72.
+Older event runs issued 24- and 72-hour forecasts with the attention seq2seq
+model: at origin t the model reads the previous 168 hours and predicts every
+hour from t + 1 to t + 24, or to t + 72. Rainfall over the forecast window was
+the observed record from meteorological stations, not a weather forecast.
 
 The newer campaign scores **1–12-hour leads at eight stations** against
 persistence and seasonal-naive baselines on top-1% discharge hours. They are
@@ -85,25 +85,30 @@ separate experiments, not one benchmark matrix.
 
 ## Results and limits
 
-Selected events show both sides of the model. At D22A114 it matched a sharp
-peak closely. At D08A084, a small and flashy basin, it caught the rise but
-underestimated the magnitude and peaked an hour late:
+Selected events show both sides of the model. At D22A114 it matched the size
+and hour of a sharp peak. At D08A084, a small and flashy basin, it rose and
+peaked about an hour late and underestimated the peak fourfold:
 
-{{ figure(src="assets/d08a084-hard-event.png", alt="Forecast at station D08A084 with an on-time rise and a peak an hour late, near 5 cubic meters per second against an observed peak near 20", caption="Station D08A084, April 2021: the rise starts on time and the forecast peaks an hour late, at about 5 m³/s against an observed peak near 20 m³/s. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Değer* = value, *Tarih* = date.") }}
+{{ figure(src="assets/d08a084-hard-event.png", alt="Forecast at station D08A084 rising and peaking about an hour late, near 5 cubic meters per second against an observed peak near 20", caption="Station D08A084, April 2021: the forecast rises and peaks about an hour late, at about 5 m³/s against an observed peak near 20 m³/s; thresholded MAPE on this event is 47%. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Debi* = discharge, *Değer* = value, *Tarih* = date.") }}
 
-The per-station numbers come from the newer campaign: station-selected models,
-high-flow MAPE pooled over leads of 1–12 hours. They are not results for the
-older seq2seq model in the figures above. Models were selected per station on
-a chronological validation period; the table scores the later test period
-(50/30/20 train/validation/test split with a 24-hour embargo). Selection uses a
-training-period P99 threshold; evaluation uses a threshold fitted through the
-validation period. Each legal hourly origin contributes forecasts at leads
-1–12, so one high-flow target hour can contribute up to 12 scored pairs; the
-hour counts below are distinct target hours. That final interval has since
-been reused for diagnostics, so treat these as historical scores, not a fresh
-holdout.
+Before the newer campaign, the attention seq2seq models were tested on flood
+events at five stations, at 24- and 72-hour horizons. Thresholded MAPE over
+each event window ranged from 8% at D13A074 and 9% at D22A114 to 87%, also at
+D13A074 (72 hours), with a median of 26% across the 20 event scores. On the
+same events it beat four neural baselines (MIMO and autoregressive LSTM and
+MLP) on 16 of the 20; the MIMO baselines mostly scored 90–99%, close to
+predicting no flood. None of these runs included persistence. Each seq2seq
+score is the best of two or three model variants on that same event, so the
+scores are optimistic, and rainfall was observed, not forecast. The events were
+picked partly by an automatic P99 peak rule and partly by the hydrologists, so
+they are not exhaustive, and there is no pooled score for the checkpoints
+running in production; deciding what replaces them is what the newer campaign
+is for.
 
-| Station | High-flow hours (top 1%) | Selected model | Selected model MAPE | Persistence | Seasonal-naive |
+The newer campaign selects a model per station and scores it on the later test
+period, pooling high-flow MAPE over leads of 1–12 hours:
+
+| Station | Test hours above P99 | Selected model | Selected model MAPE | Persistence | Seasonal-naive |
 | :--- | ---: | :--- | ---: | ---: | ---: |
 | D13A074 | 117 | GRU | **27.6%** | 44.3% | 73.8% |
 | D22A114 | 91 | GRU | **37.1%** | 50.0% | 72.8% |
@@ -115,29 +120,53 @@ holdout.
 | E13A035 | 0 | N-HiTS with future rain | — | — | — |
 
 — = not exported for this station, or no high-flow test hours to score.
+Persistence repeats the last observed value; seasonal-naive repeats the same
+hour one day earlier (24-hour season).
 
 No station passes the newer campaign's promotion gate: at least 24 high-flow
 hours, high-flow MAPE under 10%, and valid outputs. The GRU beats persistence
 at three of the four GRU stations with high-flow test hours; D08A115's
 comparison rests on only 13 hours, below the gate's minimum. E13A031, the
-station with the most high-flow hours, has no useful model: its selected model
-produces a constant forecast. At D22A082, plain persistence was the best
-candidate, and two stations had no high-flow test hours at all.
+station with the most high-flow hours, has no useful model: its validation
+period had no high-flow hours, so its model was chosen on a different error
+measure, and it produces a flat forecast near zero. At D22A082, plain
+persistence was the best candidate, and two stations had no high-flow test
+hours at all.
 
-These evaluations are conditional experiments: the backtests feed in observed
-future rainfall rather than archived meteorological forecasts. They evaluate
-how models map rainfall to runoff when precipitation is known, not end-to-end
-warning accuracy.
+Two stations did pass on the validation period, scored from every hourly
+origin: D08A115 (GRU, 6.75%) and D22A082 (persistence, 6.77%). Neither held on
+the test period, which had only 13 and 6 high-flow hours there. Errors also
+grow with lead: at D13A074 the GRU scores 6.9% one hour ahead and 39.7% twelve
+hours ahead; the gate pools all twelve.
 
-A high-flow hour is a statistical top-1% exceedance, not an approved civil
+The limit looks like the inputs, not the models. A diagnostic model fed the
+rainfall that actually fell, up to each target hour, improved every station but
+brought none under 10% (best: D22A114 at 29.9%), and nineteen model families
+level off at similar scores. The next gain needs archived weather forecasts,
+upstream gauges and basin state such as soil moisture.
+
+{% notes(title="How the stations were scored") %}
+The GRU is one encoder–decoder trained across all eight stations; it forecasts
+relative to persistence and reads observed future rainfall.
+
+Models were selected per station on a chronological validation period; the
+table scores the later test period (50/30/20 train/validation/test split with a
+24-hour embargo). Selection uses a training-period P99 threshold; evaluation
+uses a threshold fitted through the validation period. Each legal hourly origin
+contributes forecasts at leads 1–12, so one high-flow target hour can
+contribute up to 12 scored pairs; the hour counts are distinct target hours.
+That final interval has since been reused for diagnostics, so treat these as
+historical scores, not a fresh holdout.
+
+The backtests feed in observed future rainfall rather than archived
+meteorological forecasts. They evaluate how models map rainfall to runoff when
+precipitation is known, not end-to-end warning accuracy; production runs use
+numerical weather forecasts as the rainfall input.
+
+A high-flow hour is a statistical P99 exceedance, not an approved civil
 flood stage. At D08A084, 12 hours ahead, the model caught 27 of 77 exceedance
 hours, missed 50, and raised 8 false-alarm hours.
-
-The older seq2seq models run in production through FastAPI in TATUS, İTEUS
-and Kocaeli İSU, with numerical weather forecasts as the rainfall input. The
-newer per-station campaign above decides whether candidates replace them;
-none passes the promotion gate yet. Its conditional backtests do not measure
-live warning accuracy.
+{% end %}
 
 ## What I took from it
 
@@ -145,9 +174,12 @@ live warning accuracy.
   looks excellent; the station table is what a warning system lives with.
 - **Persistence is the baseline to beat.** At short leads, repeating the last
   value is far stronger than repeating yesterday; it beat the GRU at one station
-  and was the best candidate at another.
+  (on 13 hours) and was the best candidate at another.
 - **Decide what exists at forecast time before scoring.** Observed rainfall
   answers a hydrological question; only issued forecasts answer the warning
   question.
 - **Report every station.** The ones without enough high-flow hours, or without
   a useful model, are part of the result.
+- **Know when the data is the limit.** When known rainfall and nineteen model
+  families stall at the same scores, the next gain is upstream gauges and
+  forecast archives, not another architecture.

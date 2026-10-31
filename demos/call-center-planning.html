@@ -1,10 +1,11 @@
-<ikas-demo><p>The interactive Ikas staffing walkthrough needs JavaScript.</p></ikas-demo>
-<template id="ikas-demo">
+<call-center-planning-demo><p>The interactive Call Center Planning staffing walkthrough needs JavaScript.</p></call-center-planning-demo>
+<template id="call-center-planning-demo">
 <style>
 
-/* The Ikas demo is always light: white surfaces, one rose accent, muted
-   pastels for the two forecasts. It lives in a shadow root, so these rules
-   never touch the page and the page's prose rules never touch the demo. */
+/* The Call Center Planning demo is always light: white surfaces, one rose
+   accent, muted pastels for the two forecasts. It lives in a shadow root, so
+   these rules never touch the page and the page's prose rules never touch the
+   demo. */
 :host {
   all: initial;
   display: block;
@@ -160,7 +161,6 @@ details[open] > summary::after { transform: rotate(180deg); }
 .submit.pulse { animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
 .note { margin-top: 12px; }
-.dayflag { display: flex; align-items: center; gap: 8px; margin: -2px 0 14px; padding: 8px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; }
 
 /* charts: viewBoxes are sized to the card at render time, so 11px labels
    stay 11px on a phone and on a desktop. */
@@ -191,7 +191,6 @@ details[open] > summary::after { transform: rotate(180deg); }
 /* forecast inputs */
 .feats { display: flex; flex-wrap: wrap; gap: 6px; }
 .feat { padding: 3px 10px; border-radius: 999px; background: var(--surface); font-size: 12.5px; font-weight: 550; }
-.feat.flag { background: var(--warn-soft); color: var(--warn); }
 .bundles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bundle { padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 13px; }
 .bundle b { display: block; margin-bottom: 4px; font-size: 13.5px; }
@@ -362,8 +361,8 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 (() => {
 "use strict";
 
-const host = document.querySelector("ikas-demo");
-const template = document.getElementById("ikas-demo");
+const host = document.querySelector("call-center-planning-demo");
+const template = document.getElementById("call-center-planning-demo");
 if (!host || !template || !host.attachShadow) return;
 const root = host.attachShadow({ mode: "open" });
 root.append(template.content.cloneNode(true));
@@ -377,45 +376,32 @@ const hh = (i) => `${String(HOURS[i]).padStart(2, "0")}:00`;
 
 const GROUPS = [
   { id: "ordinary", label: "Ordinary", say: "an ordinary day",
-    blurb: "A regular weekday: a morning ramp, a lunch dip and a smaller afternoon peak." },
+    blurb: "A regular weekday: a morning ramp, then a plateau from 12:00 to 16:00." },
   { id: "peak", label: "Peak", say: "a peak day",
-    blurb: "The busiest kind of day: calls pile up after a weekend or a holiday break." },
-  { id: "holiday", label: "Public holiday", say: "a public holiday",
-    blurb: "A weekday public holiday: the date-level flag is on, but hours are still forecast." },
+    blurb: "The busiest kind of day: a Monday, after the weekend." },
 ];
 
-// Illustrative volumes for 09:00 through 17:00. The client's data and models
-// are not published; these only have a plausible shape.
+// Illustrative volumes for 09:00 through 17:00, at the level the case study
+// reports: calls peak from 12:00 to 16:00 at around 39 an hour, with handling
+// times near 414 s. The client's data and models are not published.
 const SCENARIOS = [
-  { group: "ordinary", chip: "Tuesday", date: "2025-04-15", day: "Tue 15 Apr 2025", weekday: "Tuesday",
-    holiday: null,
-    calls: [96, 148, 162, 141, 118, 139, 131, 112, 84],
-    aht: [262, 251, 246, 249, 255, 248, 252, 258, 266] },
-  { group: "ordinary", chip: "Friday", date: "2025-04-18", day: "Fri 18 Apr 2025", weekday: "Friday",
-    holiday: null,
-    calls: [88, 136, 150, 132, 104, 121, 113, 94, 68],
-    aht: [258, 249, 244, 247, 253, 250, 255, 261, 270] },
-  { group: "peak", chip: "Monday", date: "2025-04-14", day: "Mon 14 Apr 2025", weekday: "Monday",
-    holiday: null,
-    calls: [142, 214, 226, 198, 163, 181, 170, 146, 109],
-    aht: [276, 268, 262, 264, 270, 263, 266, 272, 280] },
-  { group: "peak", chip: "After Bayram", date: "2025-06-10", day: "Tue 10 Jun 2025", weekday: "Tuesday",
-    holiday: { flag: 0, feature: "0 · no after-holiday feature", note: "First weekday after Kurban Bayramı (6–9 June). The public-holiday flag is 0; the pipeline has no after-holiday feature." },
-    calls: [168, 246, 259, 231, 192, 207, 194, 163, 121],
-    aht: [284, 275, 270, 272, 277, 271, 274, 279, 286] },
-  { group: "holiday", chip: "1 May", date: "2025-05-01", day: "Thu 1 May 2025", weekday: "Thursday",
-    holiday: { flag: 1, feature: "1 · Labor and Solidarity Day", note: "A weekday public holiday. The flag marks the whole date; the hours are still forecast." },
-    calls: [52, 74, 81, 70, 58, 63, 57, 48, 36],
-    aht: [258, 250, 247, 249, 252, 248, 251, 255, 262] },
-  { group: "holiday", chip: "23 April", date: "2025-04-23", day: "Wed 23 Apr 2025", weekday: "Wednesday",
-    holiday: { flag: 1, feature: "1 · National Sovereignty and Children's Day", note: "A weekday public holiday. The flag marks the whole date; the hours are still forecast." },
-    calls: [61, 86, 94, 82, 67, 73, 66, 55, 41],
-    aht: [266, 256, 251, 253, 254, 250, 248, 252, 260] },
+  { group: "ordinary", chip: "Tuesday", date: "2025-04-15", model: 1, day: "Tue 15 Apr 2025", weekday: "Tuesday",
+    calls: [18, 28, 33, 37, 39, 38, 37, 38, 30],
+    aht: [432, 418, 410, 404, 401, 406, 409, 414, 425] },
+  { group: "ordinary", chip: "Friday", date: "2025-04-18", model: 1, day: "Fri 18 Apr 2025", weekday: "Friday",
+    calls: [16, 26, 31, 35, 37, 36, 35, 34, 27],
+    aht: [438, 422, 413, 408, 405, 409, 412, 418, 430] },
+  { group: "peak", chip: "Monday in April", date: "2025-04-14", model: 1, day: "Mon 14 Apr 2025", weekday: "Monday",
+    calls: [22, 34, 40, 45, 48, 47, 46, 45, 36],
+    aht: [428, 415, 407, 401, 398, 402, 405, 411, 421] },
+  { group: "peak", chip: "Monday in August", date: "2025-08-18", model: 2, day: "Mon 18 Aug 2025", weekday: "Monday",
+    calls: [17, 31, 37, 46, 44, 43, 42, 44, 33],
+    aht: [440, 426, 417, 411, 408, 412, 416, 421, 432] },
 ];
 
 const META = {
   forecast: { title: "Two forecasts", method: "A dated model pair + calendar features",
-    lede: "One model predicts arrived (offered) calls per hour, the other average handling time of answered calls, in seconds. Both see the same hourly calendar and date-level Turkish public-holiday flag." },
+    lede: "One model predicts arrived (offered) calls per hour, the other average handling time of answered calls, in seconds. Both see the same hourly calendar features." },
   join:     { title: "Join on timestamp", method: "Inner join on the hour",
     lede: "The two forecasts become one table, keyed by timestamp. Only hours present in both go on to the staffing calculation." },
   load:     { title: "Workload in erlangs", method: "Calls × handling time / 3,600",
@@ -433,18 +419,18 @@ const META = {
 // Every figure here comes from the case study; the volumes above do not.
 const WHY = {
   forecast: { num: "2 models", text: "in a dated pair: one for calls per hour, one for handling time. Call volume alone doesn't say how many agents a queue needs.",
-    more: ["Both dated call-count bundles use calendar features only. Both AHT bundles add five seasonal lags, spaced nine forecast rows apart, and feed their predictions back recursively.",
-      "Both see hour, weekday, day, month, season, year and a date-level public-holiday flag. The locked holidays 0.83 rules exclude half-day eves; there is no after-holiday feature. These curves are constructed examples, not measured holiday effects.",
+    more: ["Both dated call-count bundles use calendar features only: hour, weekday, day, month, season and year. Both AHT bundles add one-week seasonal lags and feed their predictions back recursively.",
+      "These curves are illustrative, at the level the case study reports; they are not the client's data.",
       "AHT MAE was 49.1% below copying last week in April (50.2 s vs 98.6 s) and 29.5% below in August. Call-count MAE fell 4.4% and 41.2%, respectively. Each held-out week has 45 hours forecast in one run from its dated origin, without feeding back test actuals."] },
   join: { num: "09:00–17:00", text: "on weekdays is the implemented schedule. Rows meet on their timestamp, so a call count is never paired with another hour's handling time.",
     more: ["Only hours present in both forecasts go into the staffing calculation.",
       "This is not a 24/7 forecast. A period with no forecast rows returns an empty list, not an error."] },
   load: { num: "3,600", text: "seconds in an hour. Calls × handling time / 3,600 is the average number of calls in progress: the workload, with no slack for answering anyone quickly.",
     more: ["One erlang is one agent kept busy for the full hour.",
-      "Calls don't arrive evenly. Staffed at exactly the workload, every random burst becomes a queue that never drains; the next step works out how much headroom a waiting-time target needs."] },
+      "Calls don't arrive evenly. Staffed at exactly the workload, the modeled queue grows without limit; the next step works out how much headroom a waiting-time target needs."] },
   erlang: { num: "85% in 15 s", text: "is the API's default target. Both values are configurable: they are calculation settings, not a measured service level.",
     more: ["A separate threshold, 30 seconds by default, gives the modeled share waiting longer than that. The API labels it abandonment; it is not a patience model and does not set the staffing target or a hard maximum wait.",
-      "The calculation library also includes Erlang B for blocked calls and extended Erlang B for immediate retries. Agent sizing uses Erlang C, rather than treating blocked calls and queued calls as the same problem.",
+      "Telephone lines carry calls in talk and in queue; Erlang B sizes them so fewer than 1 in 1,000 calls find every line busy. The library also includes extended Erlang B for immediate retries. Agent sizing uses Erlang C, rather than treating blocked calls and queued calls as the same problem.",
       "The API also returns telephone lines and queue measures for each hour; this demo computes agents, service level, utilization and speed of answer only."] },
   table: { num: "1 row / hour", text: "keeps the forecast and its staffing calculation auditable together.",
     more: ["Each row keeps the forecast call count and handling time next to the required agents, telephone lines, modeled service level, utilization, queue measures and average speed of answer.",
@@ -452,7 +438,7 @@ const WHY = {
   api: { num: "3", text: "call-center endpoints: list the model sets, size supplied scenarios, or forecast and staff a date range. The queueing math lives in one place, not in each interface.",
     more: ["A separate FastAPI service serves weekly revenue forecasts and product-demand forecasts for three product lines, one endpoint each. Each takes start_date and end_date in ISO format and returns date, predict and real arrays of equal length. Actuals are placed by position, not joined by date; real is padded with trailing nulls after the last available actual.",
       "The models are TensorFlow SimpleRNNs, run recursively; outputs are transformed back to the original scale and clipped to non-negative values. The service has a typed response contract and a Docker packaging path.",
-      "Tkinter and Streamlit interfaces were delivered alongside the APIs. The engagement ran from September 2024 to the end of 2025."] },
+      "A Tkinter desktop app lets the call-center team train and run the models without writing code, and a Streamlit dashboard presents the deployed models and their forecasts. The engagement ran from September 2024 to December 2025; everything it delivered has been in production since January 2026."] },
 };
 
 /* --------------------------------------------------------------- Erlang C */
@@ -793,7 +779,6 @@ function renderRequest() {
         field("Service-level target", h("div", { class: "val" }, targetText(S.target), sameTarget(S.target, DEFAULT_TARGET) ? " (default)" : " (yours)"))),
       field("Period", F.period),
       field("Day", F.day),
-      s.holiday ? h("p", { class: "dayflag" }, s.holiday.note) : null,
       F.submit),
     h("p", { class: "small note reveal" }, "Illustrative volumes; the client's data and models are not published. The days are examples."));
 }
@@ -1011,7 +996,6 @@ const RENDER = {
     const feats = h("div", { class: "feats" },
       h("span", { class: "feat" }, "Hour of day"),
       h("span", { class: "feat" }, `Weekday: ${s.weekday}`),
-      h("span", { class: `feat${s.holiday?.flag ? " flag" : ""}` }, `Public-holiday flag: ${s.holiday ? s.holiday.feature : "0 · none that day"}`),
       h("span", { class: "feat" }, "Day, month, season and year"));
     await wait(600);
     later(calls.cols);
@@ -1021,7 +1005,7 @@ const RENDER = {
     later([...calls.fades, ...aht.fades]);
     await wait(600);
     stage.append(h("div", { class: "card reveal" }, h("p", { class: "card-label" }, "Hourly calendar features, shared by both models"), feats,
-      h("p", { class: "small note" }, "Only AHT adds seasonal lags and feeds its own predictions back. The call-count model uses calendar features only.")));
+      h("p", { class: "small note" }, "Only AHT adds one-week seasonal lags and feeds its own predictions back. The call-count model uses calendar features only.")));
     await wait(700);
     finish(stage,
       result("", String(s.calls[p]), `calls at ${hh(p)}, the peak hour, at ${s.aht[p]} s each.`),
@@ -1031,7 +1015,7 @@ const RENDER = {
           h("div", { class: "bundles" },
             ["Calls per hour", "Average handling time"].map((t, i) => h("div", { class: "bundle" }, h("b", {}, t),
               h("ul", {}, h("li", {}, "the model and its configuration"), h("li", {}, "scalers"),
-                i === 1 ? h("li", {}, "saved history for five seasonal lags") : h("li", {}, "no lag inputs")))))),
+                i === 1 ? h("li", {}, "saved history for its one-week seasonal lags") : h("li", {}, "no lag inputs")))))),
         h("p", { class: "small" }, "Both members come from the same dated model set; the service never forecasts calls without handling time, or the reverse.")));
   },
 
@@ -1220,7 +1204,7 @@ const RENDER = {
         h("div", { class: "codebox" }, h("div", { class: "path" }, "Request"), A.req),
         h("div", { class: "codebox" }, h("div", { class: "path" }, "Response", A.badge), A.res)),
       A.note,
-      illus("Real API field names; illustrative values and abbreviated responses. No request reaches the client's service. Model ID 1 is the April 14 set; later starts reuse its saved AHT lag history without forecasting skipped hours.")));
+      illus("Real API field names; illustrative values and abbreviated responses. No request reaches the client's service. Model ID 1 is the April 14 set and ID 2 the August 18 set; a later start reuses its set's saved AHT lag history without forecasting skipped hours.")));
     renderVariant();
     await wait(700);
     const p = peakIndex(s);
@@ -1475,9 +1459,16 @@ const VARIANTS = [
     why: "Pydantic parses the request types and constrains the service-level fraction to 0–1." },
   { id: "zero", label: "0 s threshold", set: { service_time_sec: "0" }, tone: "bad", status: "Rejected", short: "time thresholds must be positive",
     why: "Pydantic requires positive service-time and long-wait thresholds." },
-  { id: "weekend", label: "Weekend only", set: { start_date: '"2025-04-19T09:00"', end_date: '"2025-04-20T17:00"' }, empty: true,
+  { id: "weekend", label: "Weekend only", set: (s) => ({ start_date: `"${weekendAfter(s.date, 6)}T09:00"`, end_date: `"${weekendAfter(s.date, 7)}T17:00"` }), empty: true,
     why: "A valid request whose period has no forecast rows returns an empty data list, not an error." },
 ];
+
+// The Saturday (offset 6) or Sunday (offset 7) of the week holding an ISO date.
+function weekendAfter(iso, offset) {
+  const d = new Date(`${iso}T00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + offset - 1);
+  return d.toISOString().slice(0, 10);
+}
 
 function renderVariant() {
   const v = VARIANTS.find((x) => x.id === S.variant);
@@ -1485,7 +1476,7 @@ function renderVariant() {
   for (const [k, b] of [...A.chips.children].entries()) b.setAttribute("aria-pressed", String(VARIANTS[k].id === v.id));
   const set = typeof v.set === "function" ? v.set(s) : v.set || {};
   const req = {
-    model_id: "1", start_date: `"${s.date}T09:00"`, end_date: `"${s.date}T17:00"`,
+    model_id: String(s.model), start_date: `"${s.date}T09:00"`, end_date: `"${s.date}T17:00"`,
     sla: String(S.target.sl), service_time_sec: String(S.target.t), max_waiting_time_sec: "30", ...set,
   };
   const keys = Object.keys(req);
@@ -1495,10 +1486,10 @@ function renderVariant() {
   if (v.tone) {
     A.res.replaceChildren(h("span", { class: "cm" }, `// ${v.status}: ${v.short}.\n// No forecast is run.`));
   } else if (v.empty) {
-    A.res.replaceChildren(`{\n  "model": { "id": 1, … },\n  "data": `, h("mark", {}, "[]"), "\n}");
+    A.res.replaceChildren(`{\n  "model": { "id": ${s.model}, … },\n  "data": `, h("mark", {}, "[]"), "\n}");
   } else {
     const r = plan(s, S.target)[0];
-    A.res.replaceChildren(`{\n  "model": { "id": 1, … },\n  "data": [\n    { "Tarih": "${s.date}T${hh(0)}",\n      "calls_per_hour": ${r.calls}, "aht_sec": ${r.aht},\n      "# Agents": ${r.n},\n      "SLA %": ${r.m.sl.toFixed(2)},\n      "Utilisation %": ${r.m.util.toFixed(2)},\n      "ASA (secs)": ${r.m.asa.toFixed(1)}, … },\n`,
+    A.res.replaceChildren(`{\n  "model": { "id": ${s.model}, … },\n  "data": [\n    { "Tarih": "${s.date}T${hh(0)}",\n      "calls_per_hour": ${r.calls}, "aht_sec": ${r.aht},\n      "# Agents": ${r.n},\n      "SLA %": ${r.m.sl.toFixed(2)},\n      "Utilisation %": ${r.m.util.toFixed(2)},\n      "ASA (secs)": ${r.m.asa.toFixed(1)}, … },\n`,
       h("span", { class: "cm" }, `    // … ${HOURS.length - 1} more hours`), "\n  ]\n}");
   }
   A.note.textContent = v.why || "Model metadata, then one row per hour: the forecast and its staffing side by side.";

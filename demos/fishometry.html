@@ -355,7 +355,7 @@ const GROUPS = [
     blurb: "One species, one fixed camera distance. The setup itself turns out to be a ruler." },
   { id: "zoomed", label: "Zoomed", say: "a zoomed copy",
     blurb: "Each photo three times: original, a center crop enlarged back to full size (zoomed in), and a downscaled copy (zoomed out). Same fish, different pixel lengths." },
-  { id: "outdoor", label: "Outdoor", say: "an outdoor photo",
+  { id: "outdoor", label: "Uncontrolled", say: "an uncontrolled photo",
     blurb: "Angling photos with the species from the catch record. No fixed setup at all." },
 ];
 
@@ -365,7 +365,7 @@ const SCENARIOS = [
   { group: "controlled", chip: "Smaller fish", ref: "Photo A",
     scene: "tray", len: 19.6, zoom: 1, rot: 0 },
   { group: "controlled", chip: "Larger fish", ref: "Photo B",
-    scene: "tray", len: 28.4, zoom: 1, rot: -2 },
+    scene: "tray", len: 24.7, zoom: 1, rot: -2 },
   { group: "zoomed", chip: "Zoomed in", ref: "Photo C, zoomed in",
     scene: "tray", len: 23.0, zoom: 1.5, rot: 0, pred: 23.5 },
   { group: "zoomed", chip: "Zoomed out", ref: "Photo D, zoomed out",
@@ -388,7 +388,7 @@ const LM = {
 
 const META = {
   photo:     { title: "One photo, no calibration", method: "Input",
-    lede: "The model gets a single photo, without depth sensors or camera calibration; outdoors it also gets the species from the catch record. Everything else it learns about length has to come from the pixels." },
+    lede: "The model gets a single photo, without depth sensors or camera calibration; for uncontrolled photos it also gets the species from the catch record. Everything else it learns about length has to come from the pixels." },
   landmarks: { title: "Find the landmarks", method: "YOLO11, trained for this study",
     lede: "A detector trained for this study boxes the fish, its head and its tail, plus its eye in controlled photos. Their coordinates become the first features." },
   depth:     { title: "Estimate relative depth", method: "Depth Anything V2",
@@ -396,7 +396,7 @@ const META = {
   outline:   { title: "Cut out the fish", method: "Segment Anything",
     lede: "Segment Anything isolates the fish outline from everything else in the frame." },
   model:     { title: "Train and select a model", method: "Seven model families · protected split",
-    lede: "Every model family except the mean baseline runs with and without depth, on a split fixed before preprocessing. The two embedding families run outdoors only." },
+    lede: "Every model family except the mean baseline runs with and without depth, on a split fixed before preprocessing. The two embedding families run on uncontrolled photos only." },
   result:    { title: "Test result", method: "Held-out test set", lede: "" },
   recap:     { title: "Recap", method: "What happened, and the numbers", lede: "" },
 };
@@ -407,9 +407,9 @@ const RESULT_META = {
   zoomed:     { title: "Break the hidden ruler", method: "Zoom-derived test set · you zoom",
     lede: "A rule fitted at the fixed distance only knows pixels. Zoom the photo and watch what it says about a fish that hasn't changed." },
   outdoor:    { title: "Score on the test set", method: "Held-out test set · DINOv2 + ridge",
-    lede: "Outdoors there is no fixed setup left. Some photos show a tape or board, but the pipeline never reads it. Compare what the species average guesses with what the photo adds." },
+    lede: "Uncontrolled photos have no fixed setup left. Some show a tape or board, but no step reads its markings. Compare what the species average guesses with what the photo adds." },
 };
-const OUTLINE_LEDE_OUTDOOR = "Segment Anything isolates the fish outline. Outdoor photos also get vision-language scene annotations, including a yes/no device-visible flag, and the species named in the angler's catch record.";
+const OUTLINE_LEDE_OUTDOOR = "Segment Anything isolates the fish outline. Uncontrolled photos also get scene annotations from Nemotron 3 Nano Omni, a vision-language model, including a yes/no device-visible flag, and the species named in the angler's catch record.";
 
 // The decision behind each step: one number, one sentence, details on click.
 // Every figure is a dataset-level thesis result.
@@ -422,20 +422,21 @@ const WHY = {
   landmarks: {
     controlled: { num: "4", text: "parts detected by a YOLO11 model trained for this study: fish, head, tail and eye." },
     zoomed: { num: "4", text: "parts detected by a YOLO11 model trained for this study: fish, head, tail and eye." },
-    outdoor: { num: "3", text: "parts detected by the outdoor YOLO11 model: fish, head and tail. It has no eye class." },
+    outdoor: { num: "3", text: "parts detected by the uncontrolled YOLO11 model: fish, head and tail. It has no eye class." },
     more: ["Their box coordinates are the inputs of the simplest models. On the controlled photos, linear regression on coordinates was the best model of all.",
-      "Nine outdoor test images failed landmark detection; they are excluded from the outdoor result rather than guessed."] },
+      "Nine uncontrolled test images failed landmark detection; they are excluded from the uncontrolled result rather than guessed."] },
   depth: { num: "60%", text: "lower boosted-tree error on the zoom-derived photos when relative depth is added.",
-    more: ["Depth Anything V2 returns relative depth, not metric depth: it orders the scene from near to far, with no unit attached.",
-      "So depth cannot turn pixels into centimeters on its own. It is one more input, and every model family except the mean baseline is run with and without it."] },
+    more: ["The Depth Anything V2 model used here returns relative depth, not metric depth: it orders the scene from near to far, with no unit attached.",
+      "So depth cannot turn pixels into centimeters on its own. The 60% most likely comes from depth values shifting with the zoom, which tells the model which copy it sees.",
+      "It is one more input, and every model family except the mean baseline is run with and without it. On uncontrolled photos it had no consistent effect."] },
   outline: {
     controlled: { num: "1", text: "species in the controlled photos, from 9.3 to 26.1 cm long." },
     zoomed: { num: "1", text: "species: copies of the controlled fish, from 9.3 to 26.1 cm long." },
-    outdoor: { num: "13", text: "species in the outdoor photos, from 7 to 127 cm long." },
+    outdoor: { num: "13", text: "species in the uncontrolled photos, from 7 to 127 cm long." },
     more: ["Segment Anything isolates the fish outline from the rest of the photo."],
   },
   model: { num: "70/15/15", text: "split, fixed before any preprocessing. Everything is chosen on validation MAE, and the test set is used once.",
-    more: ["Seven model families: mean baseline, linear regression, XGBoost, a tabular neural network, ResNet-18 plus measurements, EfficientNet-B3 ridge, and multi-view DINOv2 ridge. Every family except the baseline runs with and without depth; the two embedding families run outdoors only.",
+    more: ["Seven model families: mean baseline, linear regression, XGBoost, a tabular neural network, ResNet-18 plus measurements, EfficientNet-B3 ridge, and multi-view DINOv2 ridge. Every family except the baseline runs with and without depth; the two embedding families run on uncontrolled photos only.",
       "Zoomed versions stay in their source photo's split, so no zoomed copy of a training photo can reach the test set."] },
   result: {
     controlled: { num: "2.01 cm", text: "for the same linear configuration retrained on zoom-derived photos, up from 0.12 cm here. Varying apparent size takes the fixed-distance ruler away.",
@@ -446,7 +447,7 @@ const WHY = {
         "Zoomed versions stay in their source photo's split, so no model is tested on a zoomed copy of a photo it trained on."] },
     outdoor: { num: "36.9%", text: "lower error than the 8.76 cm species-mean baseline: DINOv2 + ridge reaches 5.53 cm MAE (14.0% MAPE).",
       more: ["Measured on 348 processed test images. Both models receive the species identity; nine test images that failed landmark detection are excluded.",
-        "Outdoors, the whole photograph helps most. DINOv2 was chosen on validation MAE, like every model."] },
+        "The validation-selected model on detected measurements alone reaches 7.60 cm. The whole photograph helps most; DINOv2 was chosen on validation MAE, like every model."] },
   },
 };
 
@@ -1114,7 +1115,7 @@ const px = (v) => `${Math.round(v)} px`;
 
 const WINNER = { controlled: "linear", zoomed: "trees", outdoor: "dino" };
 const FAMILIES = [
-  { id: "base", name: "Mean baseline", sub: "predicts the training mean; per species outdoors" },
+  { id: "base", name: "Mean baseline", sub: "predicts the training mean; per species for uncontrolled photos" },
   { id: "linear", name: "Linear regression", sub: "on landmark measurements" },
   { id: "trees", name: "Gradient-boosted trees", sub: "XGBoost on the same measurements" },
   { id: "mlp", name: "Tabular neural network", sub: "small MLP on the same measurements" },
@@ -1230,7 +1231,7 @@ const RENDER = {
       const chips = h("div", { class: "chips" });
       card.append(h("div", { class: "annot reveal" },
         h("p", { class: "annot-k" }, "Species, from the catch record ", illus()), h("div", { class: "chips" }, h("span", { class: "chip key" }, s.species)),
-        h("p", { class: "annot-k" }, "Scene annotations, vision-language model ", illus()), chips));
+        h("p", { class: "annot-k" }, "Scene annotations, Nemotron 3 Nano Omni ", illus()), chips));
       show(card);
       await wait(600);
       for (const n of s.notes) {
@@ -1275,7 +1276,7 @@ const RENDER = {
     }
     const fams = h("div", { class: "fams" });
     const famCard = h("div", { class: "card reveal" }, label("Model families; depth pairs except the baseline"), fams,
-      h("p", { class: "small note" }, "Seven families; the two embedding families run on outdoor photos only."));
+      h("p", { class: "small note" }, "Seven families; the two embedding families run on uncontrolled photos only."));
     stage.append(famCard);
     show(famCard);
     await wait(500);
@@ -1508,12 +1509,13 @@ RENDER.result = async function (stage, s, wait) {
   await wait(1600);
   pick("pred");
   await wait(1200);
-  const errs = h("div", { class: "card reveal" }, label("Test-set MAE, 348 processed outdoor images"),
+  const errs = h("div", { class: "card reveal" }, label("Test-set MAE, 348 processed uncontrolled images"),
     bars([
       { label: "Species-mean baseline", sub: "species identity only", v: 8.76, text: "8.76 cm", c: "#9AA0B4" },
+      { label: "XGBoost on measurements", sub: "species identity + detected measurements", v: 7.60, text: "7.60 cm", c: "#9AA0B4" },
       { label: "DINOv2 + ridge", sub: "species identity + the photo", v: 5.53, text: "5.53 cm", c: "var(--accent)" },
     ]));
-  finish(stage, errs, result("ok", null, h("b", {}, "The photo adds what the species alone can't. "), `Both models know it's a ${s.species.toLowerCase()}; only DINOv2 + ridge sees the photo.`), why("result"));
+  finish(stage, errs, result("ok", null, h("b", {}, "The photo adds what the species alone can't. "), `All three know it's a ${s.species.toLowerCase()}; only DINOv2 + ridge uses the whole photo.`), why("result"));
 };
 
 /* ------------------------------------------------------------------ recap */
@@ -1544,8 +1546,8 @@ RENDER.recap = async function (stage, s, wait) {
     h("div", { class: "tiles" },
       tile("0.12 cm", "controlled MAE, linear regression"),
       tile("0.71 cm", "zoom-derived MAE, boosted trees + depth"),
-      tile("5.53 cm", "outdoor MAE, DINOv2 + ridge"),
-      tile("36.9%", "outdoor error below the species-mean baseline"))));
+      tile("5.53 cm", "uncontrolled MAE, DINOv2 + ridge"),
+      tile("36.9%", "uncontrolled error below the species-mean baseline"))));
   await wait(400);
   const others = GROUPS.map((gr) => {
     const idx = SCENARIOS.map((x, i) => [x, i]).filter(([x]) => x.group === gr.id).map(([, i]) => i);

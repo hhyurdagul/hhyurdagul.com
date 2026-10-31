@@ -43,11 +43,10 @@
         ]
       },
       {
-        "company": "Ikas",
+        "company": "ikas",
         "dates": "Sep 2024 - Dec 2025",
         "url": "https://ikas.com/",
-        "project_url": "/projects/ikas/",
-        "description": "Owned a call-center planning system end to end: CatBoost call-volume and handling-time forecasts (AHT error 29–49% below a last-week baseline on two held-out weeks) feeding Erlang C staffing calculations for an 85/15 target, alongside demand and revenue forecasting services. Built and deployed Tkinter model-building apps, Streamlit tools, and FastAPI inference endpoints returning agent requirements, service-level estimates, and queue/utilization measures; all are in production.",
+        "description": "Built Call Center Planning, a call-center staffing system, end to end as a freelance consultant: CatBoost call-volume and handling-time forecasts (AHT error 29–49% below a last-week baseline on two held-out weeks) feeding Erlang C staffing calculations for an 85/15 target, alongside demand and revenue forecasting services. Built and deployed Tkinter apps for training and running the models, a Streamlit dashboard, and FastAPI inference endpoints returning agent requirements, service-level estimates, and queue/utilization measures; all in production since January 2026.",
         "tools": [
           "Python",
           "CatBoost",
@@ -505,12 +504,10 @@
   },
   {
     "label": "Reusable consulting tools",
-    "unit": "tools",
     "items": [
       {
         "company": "MLStudio",
         "dates": "Desktop lineage · Streamlit/PyTorch rewrite",
-        "project_url": "/projects/mlstudio/",
         "description": "Built a reusable desktop forecasting workbench used across 30+ organizations, cutting time to a first validated model from 10 working days to 2. Later rewrote it in Streamlit/PyTorch with time-aware validation and versioned model bundles.",
         "tools": ["Python", "Tkinter", "Streamlit", "PyTorch", "Polars", "scikit-learn"],
         "domain": ["Forecasting Workbench", "Model Validation"]

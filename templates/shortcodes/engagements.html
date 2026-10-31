@@ -1,6 +1,5 @@
 {#- The complete consulting list stays folded until requested. Each entry
-    opens its original description, domains, tools, and company website.
-    Legacy project URLs stay in the data; those case studies remain archived. -#}
+    opens its original description, domains, tools, and company website. -#}
 {%- set groups = load_data(path="data/consultancies.json") -%}
 {%- set_global total = 0 -%}
 {%- for group in groups %}{% set count = group.items | length %}{% set_global total = total + count %}{% endfor -%}

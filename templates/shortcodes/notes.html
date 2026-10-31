@@ -1,0 +1,9 @@
+{#- Method notes: the caveats and scoring details behind a result, folded
+    under one summary line so the result reads first. The body is Markdown.
+    Usage: {% notes(title="How the stations were scored") %} … {% end %} -#}
+<details class="method-notes">
+  <summary>{{ title | default(value="Method notes") }}</summary>
+  <div class="method-notes-body">
+{{ body | markdown | safe }}
+  </div>
+</details>

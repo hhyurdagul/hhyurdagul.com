@@ -33,14 +33,7 @@
 </section>
 {% endif %}
 
-{% set_global writings = [] %}
-{% for item in writing_section.pages %}
-  {% set is_template = item.extra.is_template | default(value=false) %}
-  {% if not item.draft and not is_template %}
-    {% set_global writings = writings | concat(with=[item]) %}
-    {% if writings | length == 3 %}{% break %}{% endif %}
-  {% endif %}
-{% endfor %}
+{% set writings = writing_section.pages | slice(end=3) %}
 
 {% if writings %}
 <section class="sheet-section" aria-labelledby="writing-heading">

@@ -651,8 +651,8 @@ const META = {
     lede: "The ticket becomes a vector. Tickets about the same kind of problem land close together, so a classifier trained on expert-labelled history can tell what this one really is." },
   who:     { title: "Pick the assignee", method: "Same embedding, second classifier",
     lede: "The same vector goes to a second classifier, trained on who actually resolved similar tickets." },
-  search:  { title: "Search solved cases", method: "Hybrid retrieval: character n-grams + EmbeddingGemma 2",
-    lede: "MdsAI searches solved cases for the ticket's product. Character n-gram pieces catch typos, Turkish suffixes and error codes; EmbeddingGemma 2 embeddings catch paraphrases." },
+  search:  { title: "Search solved cases", method: "Hybrid retrieval: character n-grams + EmbeddingGemma",
+    lede: "MdsAI searches solved cases for the ticket's product. Character n-gram pieces catch typos, Turkish suffixes and error codes; EmbeddingGemma embeddings catch paraphrases." },
   draft:   { title: "Draft a cited answer", method: "RAG with a fine-tuned LLM",
     lede: "The matching solved cases go into the prompt. A fine-tuned model writes the answer from them, and only from them, citing each one." },
   review:  { title: "Expert review", method: "Human in the loop",
@@ -670,29 +670,29 @@ const WHY = {
   read: { num: "15.4K", text: "expert-curated cases came out of 132,497 raw log rows. Most of the work was the data, not the model.",
     more: ["A Polars pipeline folds each ticket's event history into one clean record, turning placeholders into nulls and keeping technical tokens intact.",
       "Support experts then reviewed 79 embedding clusters (EmbeddingGemma, UMAP, HDBSCAN) instead of 29K tickets one by one. The index has grown to 18.9K as experts approve new answers."] },
-  cat: { num: "96 → 7", text: "categories. The old label set was the bottleneck, so it was redesigned rather than modelled harder.",
-    more: ["The old system had 96 labels, many near-duplicates or with fewer than ten examples; predicting them gave 0.14 macro-F1. Support experts consolidated them into 7 operational groups: 0.89 macro-F1 and 93% accuracy. Different tasks, so this argues for the new taxonomy, not a better model on the same task.",
-      "EmbeddingGemma was chosen over E5-Large: 2.3 points lower, a quarter of the memory, 33% faster to encode.",
+  cat: { num: "281 → 47", text: "categories. The old label set was the bottleneck, so it was redesigned rather than modelled harder.",
+    more: ["The old system had 281 labels, many near-duplicates; predicting them gave 0.14 macro-F1. Support experts consolidated them into 47 groups: 0.89 macro-F1 and 93% accuracy. Different tasks, so this argues for the new taxonomy, not a better model on the same task.",
+      "EmbeddingGemma was chosen over E5-Large: 2.3 points lower, about half the memory, 33% faster to encode.",
       "A calibrated decision model, Laya, is being tested against this classifier."] },
   who: { num: "24% → 9%", text: "of tickets re-routed after their first assignment, measured on the live desk.",
     more: ["The assignee model reuses the category model's embedding, so the second prediction costs almost nothing."] },
   search: { num: "86.4%", text: "Recall@1 for hybrid retrieval on 1,236 real questions among 2,000 distractors, scoped to the ticket's product.",
-    more: ["On the same offline benchmark, EmbeddingGemma 2 alone reached 84.2% Recall@1, character n-grams 73.5%, and MiniLM 52.4%. Production retrieval combines character n-grams with EmbeddingGemma 2, a newer model than the EmbeddingGemma used for categories.",
+    more: ["On the same offline benchmark, dense EmbeddingGemma alone reached 84.2% Recall@1, character n-grams 73.5%, and MiniLM 52.4%. Production retrieval combines character n-grams with EmbeddingGemma, the same model used for categories.",
       "Turkish is agglutinative: sayaç, sayacı and sayaçlarda share “saya”. The n-gram half catches these pieces and error codes; embeddings catch paraphrases. Cases more than two releases old are downweighted."] },
-  draft: { num: "76%", text: "of blind comparisons on 1,200 held-out tickets went to the fine-tuned Gemma 4 12B, against Gemma 4 31B (14%) and Qwen3 32B (10%) used as-is.",
-    more: ["Gemma 4 12B was fine-tuned with QLoRA on 12,000 ticket–solution pairs. Given the same retrieved cases, 96% of its drafts were fully supported by citations, versus 81% for Gemma 4 31B and 72% for Qwen3 32B.",
-      "All three ran in FP8 with vLLM: 12 GB of GPU memory for the 12B versus 31 GB and 32 GB, and a median 5 s versus 27 s and 30 s. In production it runs on one L40S, up to 40 drafts in parallel.",
-      "PII is masked before fine-tuning. Nothing leaves Universal's servers."] },
+  draft: { num: "76%", text: "of blind comparisons on 1,200 held-out tickets went to the fine-tuned Gemma 3 12B, against Gemma 3 27B (14%) and Qwen3 32B (10%) used as-is.",
+    more: ["Gemma 3 12B was fine-tuned with QLoRA on 12,000 ticket–solution pairs. Given the same retrieved cases, 96% of its drafts were fully supported by citations, versus 81% for Gemma 3 27B and 72% for Qwen3 32B.",
+      "All three ran in FP8 with vLLM: 12 GB of GPU memory for the 12B versus 27 GB and 32 GB, and a median 5 s versus 27 s and 30 s. Its drafts run 100–200 tokens; the as-is models wrote two to three times as much. In production it runs on one L40S, up to 40 drafts in parallel.",
+      "Personal data is masked before fine-tuning: in 1,000 hand-checked records, every ID number, IBAN and phone number, and about 95% of names. Nothing leaves Universal's servers."] },
   review: { num: "61%", text: "of drafts go out with light or no edits (under 15% of characters changed).",
-    more: ["An estimated 6 minutes are saved per drafted ticket. Rejected drafts become next month's regression set; a new model ships only if it beats the current one on that set.",
+    more: ["Rejected drafts become next month's regression set; a new model ships only if it beats the current one on that set.",
       "An outdated-source rejection retires the case from the index: 140 cases in H1 2026.",
       "The LLM speeds the expert up; it never answers customers on its own."] },
   brief: { num: "68%", text: "of new tickets get a cited draft. The rest get routing and a briefing instead of a guessed answer.",
     more: ["The 0.60 bar was set on 400 unanswerable questions, whose solving ticket and near-duplicates were removed from the index: MdsAI held back on 91% of them and still drafted on 94% of 1,236 answerable ones.",
       "The same fine-tuned model writes the briefing from product docs, the codebase and the closest past tickets."] },
   handoff: { num: "15.5 h → 2.4 h", text: "median time to the first written reply, before the first release and after rollout.",
-    more: ["First release in August 2025 to 14 municipalities, then about ten more at a time until all were live in March 2026. The comparison covers 23,132 tickets from January 2022 – July 2025 against 9,800 from January–June 2026.",
-      "Monthly volume nearly tripled as 12 new municipalities joined. On the 48 municipalities present in both periods, the median fell from 15.1 h to 2.6 h.",
+    more: ["First release in late September 2025 to 14 municipalities, then 10–15 more each month until all 84 were live in March 2026. The comparison covers 23,132 tickets with a written reply from January 2022 – July 2025 against 9,800 such tickets from January–June 2026.",
+      "Monthly volume tripled. On the 48 municipalities present in both periods, the median fell from 15.1 h to 2.6 h.",
       "A before/after comparison, not a controlled experiment."] },
 };
 
@@ -1304,7 +1304,7 @@ const RENDER = {
         : result("warn", fmt(s.hits[0].score), h("b", {}, "No reliable precedent. "), "Nothing clears the bar, so MdsAI won't write an answer. It will brief an expert instead."),
       why("search"),
       mechanics(
-        h("div", {}, h("h4", {}, "1 · Text becomes character n-grams and an EmbeddingGemma 2 vector (3-grams shown)"),
+        h("div", {}, h("h4", {}, "1 · Text becomes character n-grams and an EmbeddingGemma vector (3-grams shown)"),
           h("div", { class: "grams" }, h("span", { class: "term" }, `“${s.key}”`),
             Array.from({ length: t.length - 2 }, (_, i) => h("span", { class: "gram" }, t.slice(i, i + 3).replace(/ /g, "␣"))))),
         h("div", {}, h("h4", {}, "2 · Only the ticket's product is searched"),
@@ -1315,7 +1315,7 @@ const RENDER = {
 
   async draft(stage, s, wait) {
     stage.append(head("draft"));
-    const line = h("p", { class: "model-line busy" }, h("span", { class: "dot" }), h("b", {}, "Fine-tuned Gemma 4 12B"), " on vLLM · writing…");
+    const line = h("p", { class: "model-line busy" }, h("span", { class: "dot" }), h("b", {}, "Fine-tuned Gemma 3 12B"), " on vLLM · writing…");
     const text = h("div", { class: "draft" });
     const card = h("div", { class: "card reveal" }, line, text);
     stage.append(card);

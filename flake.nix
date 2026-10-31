@@ -16,17 +16,24 @@
         default = pkgs.mkShell { packages = [ pkgs.zola ]; };
       });
 
-      apps = forAllSystems (pkgs: {
-        # `nix run .#og-cards` → the site's social-preview card.
-        og-cards = {
-          type = "app";
-          program = toString (pkgs.writeShellScript "og-cards" ''
-            set -euo pipefail
-            export PLAYWRIGHT_BROWSERS_PATH=${pkgs.playwright-driver.browsers}
-            export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true
-            exec ${pkgs.python3.withPackages (ps: [ ps.playwright ])}/bin/python3 scripts/og-cards.py
-          '');
-        };
-      });
+      # Card renderers, run from the repository root:
+      # `nix run .#og-cards` → the site's social-preview card (static/assets/og.png).
+      # `nix run .#mdsai-card` → the MdsAI project card (static/images/projects/mdsai-card.png).
+      apps = forAllSystems (pkgs:
+        let
+          renderer = name: script: {
+            type = "app";
+            program = toString (pkgs.writeShellScript name ''
+              set -euo pipefail
+              export PLAYWRIGHT_BROWSERS_PATH=${pkgs.playwright-driver.browsers}
+              export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true
+              exec ${pkgs.python3.withPackages (ps: [ ps.playwright ])}/bin/python3 ${script}
+            '');
+          };
+        in
+        {
+          og-cards = renderer "og-cards" "scripts/og-cards.py";
+          mdsai-card = renderer "mdsai-card" "scripts/mdsai-card.py";
+        });
     };
 }

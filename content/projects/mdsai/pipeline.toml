@@ -5,23 +5,23 @@ caption = "Routing and search run on CPU in under a second. Rejected drafts beco
 [[steps]]
 name = "Ticket arrives"
 tool = "Webhook from the ticket system"
-stat = "Error codes and amounts kept intact"
+stat = "Error codes and module names kept intact"
 
 [[steps]]
 name = "Route"
-tool = "EmbeddingGemma + two classifiers"
+tool = "EmbeddingGemma + classifiers"
 stat = "0.89 macro-F1 · re-routing 24% → 9%"
 
 [[steps]]
 name = "Search solved cases"
-tool = "Character n-grams + EmbeddingGemma\u00A02"
+tool = "Character n-grams + EmbeddingGemma"
 stat = "86.4% Recall@1 · 18.9K cases"
 
 [[steps]]
   [[steps.branch]]
-  label = "68% clear the 0.60 bar"
+  label = "Above the 0.60 bar"
   name = "Draft a cited answer"
-  tool = "Gemma 4 12B, QLoRA, FP8 on vLLM"
+  tool = "Gemma 3 12B, QLoRA, FP8 on vLLM"
   stat = "One L40S · 5 s median"
 
   [[steps.branch]]
@@ -33,4 +33,4 @@ stat = "86.4% Recall@1 · 18.9K cases"
 [[steps]]
 name = "Expert review"
 tool = "Approve, edit or reject"
-stat = "61% sent with light or no edits"
+stat = "Every reply approved by an expert"

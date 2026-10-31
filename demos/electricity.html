@@ -348,9 +348,9 @@ const PEAK = 41000;    // MWh, scale of the illustrative curves
 
 // 24-hour MAPE from the April–June 2026 rolling backtest.
 const MAPE = {
-  all:  { label: "All reported hours", tf: 3.47, plan: 3.13 },
-  excl: { label: "Ordinary hours", tf: 2.57, plan: 3.05 },
-  hol:  { label: "Public holiday hours", tf: 11.79, plan: 3.91 },
+  all:  { label: "All hours", tf: 3.47, plan: 3.13 },
+  excl: { label: "Ordinary hours", tf: 2.39, plan: 2.92 },
+  hol:  { label: "Holiday hours", tf: 12.67, plan: 4.89 },
 };
 
 const GROUPS = [
@@ -387,9 +387,9 @@ const META = {
   origin:   { title: "Forecast from the origin", method: "Rolling-origin backtest",
     lede: "The forecast is made at an origin from the demand history before it. The origin then rolls forward and it happens again." },
   compare:  { title: "Your call", method: "Actual vs TimesFM vs EPİAŞ plan",
-    lede: "Both forecasts are in. Actual demand is still hidden. Which one will land closer?" },
+    lede: "Both forecasts are in. Actual consumption is still hidden. Which one will land closer?" },
   score:    { title: "Score it", method: "MAPE: mean absolute percentage error",
-    lede: "Every scored hour's error, as a share of actual demand, averaged. Lower is better." },
+    lede: "Every scored hour's error, as a share of actual consumption, averaged. Lower is better." },
   holidays: { title: "Why holidays break it", method: "History only, no calendar",
     lede: "Across the backtest, the zero-shot model beat the official plan on ordinary hours but not in June. On holidays the ranking reversed sharply." },
   recap:    { title: "Recap", method: "What happened, and the numbers", lede: "" },
@@ -398,27 +398,32 @@ const META = {
 // The decision behind each step: one number, one sentence, details on click.
 // Every figure comes from the April–June 2026 backtest on the project page.
 const WHY = {
-  pull: () => ({ num: "21", text: "distribution companies' profiling multipliers, pulled alongside hourly consumption and the EPİAŞ demand plan.",
+  pull: () => ({ num: "21", text: "distribution companies' profiling multipliers, pulled alongside hourly real-time consumption and the EPİAŞ plan.",
     more: ["All three come from the EPİAŞ Transparency Platform and are stored as Parquet.",
       "The profiling multipliers feed a separate distributor dashboard: hourly multipliers by distributor, profile group and meter-reading type. The forecast itself uses consumption only."] }),
   context: () => ({ num: "1,024 h", text: "of demand history is the model's whole input: no holiday calendar, no weather.",
-    more: ["The question was whether a pretrained foundation model, with no task-specific training, can compete with the official hourly plan EPİAŞ publishes for the Turkish grid.",
+    more: ["The question was whether a pretrained foundation model, with no task-specific training, can compete with the official hourly load estimation plan that TEİAŞ, the grid operator, publishes a day ahead on EPİAŞ's Transparency Platform.",
       "Zero-shot keeps the comparison clean: whatever TimesFM gets right, it got from the shape of past demand."] }),
-  origin: () => ({ num: "1,824", text: "scored hours at 24 hours and 1,656 at 168 hours, April–June 2026. A retrospective comparison: TimesFM sees demand history up to each origin.",
+  origin: () => ({ num: "1,824", text: "scored hours at 24 hours and 1,656 at 168 hours, April 1–June 16, 2026. Each block starts at 00:00, and TimesFM sees demand history up to the hour before.",
     more: ["Both horizons, 24 hours and 168 hours, are backtested from origins that move forward without overlap: daily at 24 hours, weekly at 168 hours.",
+      "May 12 is excluded: the plan is missing for that day in the EPİAŞ data.",
       "Nothing was tuned on the evaluation period: TimesFM runs zero-shot, and the evaluation window and context length were set before scoring.",
       "Forecasts are cached, so repeat analysis is instant."] }),
   compare: () => ({ num: "720", text: "scored hours in April 2026 alone at 24 hours. One day can go either way; the backtest scores every hour against the plan.",
-    more: ["Over April–June 2026 that comes to 1,824 scored hours at 24 hours and 1,656 at 168 hours.",
-      "The benchmark is the official hourly plan EPİAŞ publishes for the grid, not a naive baseline: the question was whether a zero-shot model can compete with it."] }),
-  score: () => ({ num: "3.47% vs 3.13%", text: "24-hour MAPE over all reported hours, TimesFM vs the plan. The plan is ahead overall; holidays outweigh TimesFM's lead on ordinary hours.",
-    more: ["Ordinary hours: TimesFM 2.57%, the plan 3.05%. Public holiday hours: TimesFM 11.79%, the plan 3.91%. In June alone the plan also leads on ordinary hours: TimesFM 2.70% vs plan 2.41%.",
+    more: ["Over April 1–June 16, 2026 that comes to 1,824 scored hours at 24 hours and 1,656 at 168 hours.",
+      "The benchmark is the official day-ahead plan, made by TEİAŞ and published by EPİAŞ, not a naive baseline: the question was whether a zero-shot model can compete with it.",
+      "Timing favours TimesFM at 24 hours: the plan for a day is made the day before, while TimesFM starts at 00:00 with demand up to 23:00 the previous day."] }),
+  score: () => ({ num: "3.47% vs 3.13%", text: "24-hour MAPE over all hours, TimesFM vs the plan. The plan is ahead overall; holidays outweigh TimesFM's lead on ordinary hours.",
+    more: ["Ordinary hours: TimesFM 2.39%, the plan 2.92%. Holiday hours (Apr 23, May 1, May 19 and the Eid break, May 25–29): TimesFM 12.67%, the plan 4.89%. In June alone the plan also leads on ordinary hours: TimesFM 2.70% vs plan 2.41%.",
+      "With the statutory holidays instead (May 26 from 13:00 and May 27–30), ordinary hours are TimesFM 2.57% vs plan 3.05%, and holidays 11.79% vs 3.91%.",
+      "All three naive history-only baselines do worse than TimesFM; the best, same hour yesterday, scores 5.72%.",
+      "By MAE the plan also leads (1,144 vs 1,244 MWh), but over 76 days that gap is not significant (p = 0.59).",
       "At 168 hours TimesFM is far behind: TimesFM 6.04% vs plan 3.01%, though only the first day of that plan would exist at a week-ahead origin."] }),
-  holidays: () => ({ num: "11.79%", text: "24-hour MAPE on public holidays, against 3.91% for the plan. It can't anticipate what it can't see.",
+  holidays: () => ({ num: "12.67%", text: "24-hour MAPE on holidays, against 4.89% for the plan. It can't anticipate what it can't see.",
     more: ["TimesFM sees only demand history, with no holiday calendar or weather, so it cannot anticipate a national holiday.",
       "After Eid the low days sit in the context window. The June 1 block underforecasts throughout (12.18% MAPE, mean bias −4,815 MWh), consistent with a context effect, though that mechanism is untested.",
       "Calendar features are the next experiment; they haven't been tested yet.",
-      "TimesFM's worst daily errors are around Eid al-Adha; large errors also occur on Apr 23, May 1, May 19, and June 1."] }),
+      "TimesFM's worst daily errors are around Eid al-Adha; large errors also occur on Apr 23, May 1, May 4, May 19, and June 1."] }),
 };
 
 /* --------------------------------------------------------------- helpers */
@@ -818,13 +823,13 @@ function renderIntro() {
   const card = h("div", { class: "card reveal" },
     h("p", { class: "card-label" }, "Forecast target"),
     h("div", { class: "pair" }, field(s.horizon === 24 ? "Day" : "Week", s.title), field("Horizon", s.horizon === 24 ? "24 hours" : "168 hours (one week)")),
-    h("div", { class: "pair" }, field("Model", "TimesFM 2.5, zero-shot"), field("Benchmark", "EPİAŞ hourly demand plan")));
+    h("div", { class: "pair" }, field("Model", "TimesFM 2.5 (200M), zero-shot"), field("Benchmark", "EPİAŞ plan (day-ahead)")));
   $("stage").replaceChildren(
     h("div", { class: "head reveal" },
       h("p", { class: "eyebrow" }, "Interactive walkthrough"),
       h("h3", { class: "t1" }, `Forecast ${s.horizon === 24 ? "a day" : "a week"} of Turkish demand, then race the official plan`),
       scenarioLine("Forecast "),
-      h("p", { class: "lede" }, "TimesFM 2.5 forecasts from demand history alone; EPİAŞ publishes its own hourly plan. Step through the backtest, then call the winner before the reveal.")),
+      h("p", { class: "lede" }, "TimesFM 2.5 forecasts from demand history alone; the EPİAŞ plan is the official day-ahead plan, made by TEİAŞ. Step through the backtest, then call the winner before the reveal.")),
     card);
   const d = series();
   const x0 = -14 * 24;
@@ -926,8 +931,8 @@ const RENDER = {
   async pull(stage, s, wait) {
     stage.append(head("pull"));
     const rows = [
-      ["Hourly consumption", "The Turkish grid, every hour", "#1A1C2B"],
-      ["EPİAŞ demand plan", "The official hourly plan: the benchmark", "var(--plan)"],
+      ["Real-time consumption", "The Turkish grid, every hour", "#1A1C2B"],
+      ["EPİAŞ plan", "The official day-ahead plan (TEİAŞ): the benchmark", "var(--plan)"],
       ["Profiling multipliers", "All 21 distribution companies", "var(--accent)"],
     ];
     const list = h("div", { class: "srcs" });
@@ -953,7 +958,7 @@ const RENDER = {
     }
     await wait(400);
     finish(stage,
-      result("", null, h("b", {}, "Three feeds, one format. "), "Consumption is what TimesFM forecasts, the plan is what it is scored against, and the profiling multipliers feed the distributor dashboard."),
+      result("", null, h("b", {}, "Three feeds, one format. "), "Real-time consumption is what TimesFM forecasts and is scored against, the plan is the benchmark, and the profiling multipliers feed the distributor dashboard."),
       why("pull"));
   },
 
@@ -1068,7 +1073,7 @@ const RENDER = {
     const tail = d.actual.slice(d.O + x0, d.O);
     const [lo, hi] = extent(tail, d.target, d.tf, d.plan);
     const c = chart({ w, ht: 220, x0, x1, y0: lo, y1: hi, yTicks: niceTicks(lo, hi),
-      label: `Actual demand, the TimesFM forecast and the EPİAŞ plan: ${s.title}` });
+      label: `Actual consumption, the TimesFM forecast and the EPİAŞ plan: ${s.title}` });
     shadeHolidays(c, s, x0, x1);
     const mask = svg("rect", { class: "mask", x: c.X(0).toFixed(1), y: c.p.t, width: (c.X(x1) - c.X(0)).toFixed(1), height: c.ht - c.p.t - c.p.b });
     const q = c.text((c.X(0) + c.X(x1)) / 2, c.ht - c.p.b - 10, "actual: ?", { class: "lab", "text-anchor": "middle" });
@@ -1097,7 +1102,7 @@ const RENDER = {
     const actions = h("div", { class: "actions" },
       h("button", { class: "btn bet-tf", type: "button", "data-k": "tf" }, "TimesFM"),
       h("button", { class: "btn bet-plan", type: "button", "data-k": "plan" }, "EPİAŞ plan"));
-    const hint = h("p", { class: "try reveal" }, `Which forecast will be closer to actual demand over this ${span}?`);
+    const hint = h("p", { class: "try reveal" }, `Which forecast will be closer to actual consumption over this ${span}?`);
     card.append(hint, actions, illus("Illustrative curves: the forecast lines imitate how each method behaves; they are not model output. Metrics are from the April–June 2026 backtest." + (s.horizon === 168 ? " The plan line joins seven successive day-ahead plans; only its first day would exist at a week-ahead origin." : "")));
     for (const b of actions.querySelectorAll("button")) b.onclick = () => placeBet(b.dataset.k);
     B = { stage, card, c, d, actions, hint, mask, q, actualPath };
@@ -1199,13 +1204,13 @@ const RENDER = {
     const name = { tf: "TimesFM", plan: "EPİAŞ plan" };
     stage.append(h("div", { class: "head reveal" }, h("p", { class: "eyebrow" }, "Recap"), h("h3", { class: "t2" }, `${s.title}, ${s.horizon} hours ahead`)));
     const rows = [
-      ["Data", "Consumption, the EPİAŞ plan and profiling multipliers for 21 distribution companies, as Parquet"],
+      ["Data", "Real-time consumption, the EPİAŞ plan and profiling multipliers for 21 distribution companies, as Parquet"],
       ["Context", s.type === "after" ? "1,024 h of demand history, Eid included" : "1,024 h of demand history; no calendar, no weather"],
       ["Forecast", `${s.horizon} h ahead from the origin, cached`],
       ["Your call", S.bet ? `${name[S.bet]}: ${S.bet === winner ? "right" : "wrong"} on this example` : "Skipped"],
       ["This example", `${name[winner]} closer. TimesFM ${fmtPct(d.mapeTf, 1)}, plan ${fmtPct(d.mapePlan, 1)} (illustrative)`],
-      ["Backtest", s.type === "excl" ? "Ordinary hours: TimesFM 2.57%, plan 3.05%"
-        : s.type === "hol" ? "Public holiday hours: TimesFM 11.79%, plan 3.91%"
+      ["Backtest", s.type === "excl" ? "Ordinary hours: TimesFM 2.39%, plan 2.92%"
+        : s.type === "hol" ? "Holiday hours: TimesFM 12.67%, plan 4.89%"
           : "At 168 h, all hours: TimesFM 6.04%, plan 3.01%; only the first day of that plan would exist at a week-ahead origin"],
     ];
     const list = h("ol", { class: "path" });
@@ -1218,9 +1223,9 @@ const RENDER = {
     const tile = (big, label) => h("div", { class: "tile" }, h("b", {}, big), h("span", {}, label));
     stage.append(h("div", { class: "card reveal" }, h("p", { class: "card-label" }, "April–June 2026 backtest · TimesFM vs EPİAŞ plan"),
       h("div", { class: "tiles" },
-        tile("3.47% vs 3.13%", "24-hour MAPE, all reported hours"),
-        tile("2.57% vs 3.05%", "24-hour MAPE, ordinary hours"),
-        tile("11.79% vs 3.91%", "24-hour MAPE, public holiday hours"),
+        tile("3.47% vs 3.13%", "24-hour MAPE, all hours"),
+        tile("2.39% vs 2.92%", "24-hour MAPE, ordinary hours"),
+        tile("12.67% vs 4.89%", "24-hour MAPE, holiday hours"),
         tile("6.04% vs 3.01%", "168-hour MAPE; successive day-ahead plan")),
       h("p", { class: "small", style: "margin-top:10px" }, "The 168-hour plan is a retrospective reference: only its first day would exist at a week-ahead origin.")));
     await wait(400);
@@ -1285,9 +1290,9 @@ function renderOutcome(animate) {
   card.insertBefore(errBox, actions.nextSibling);
   const right = S.bet === winner;
   const real = s.type === "excl"
-    ? result("", "2.57%", h("b", {}, "Across the backtest, too. "), "On ordinary hours, TimesFM's 24-hour MAPE was 2.57% vs plan 3.05%, though in June alone the plan led on ordinary hours as well (TimesFM 2.70% vs plan 2.41%).")
+    ? result("", "2.39%", h("b", {}, "Across the backtest, too. "), "On ordinary hours, TimesFM's 24-hour MAPE was 2.39% vs plan 2.92%, though in June alone the plan led on ordinary hours as well (TimesFM 2.70% vs plan 2.41%), and part of the lead may come from TimesFM's fresher data: it starts at 00:00, the plan the day before.")
     : s.type === "hol"
-      ? result("plan", "3.91%", h("b", {}, "Across the backtest, too. "), "On public holiday hours, TimesFM's 24-hour MAPE was 11.79% vs plan 3.91%.")
+      ? result("plan", "4.89%", h("b", {}, "Across the backtest, too. "), "On holiday hours, TimesFM's 24-hour MAPE was 12.67% vs plan 4.89%.")
       : result("plan", "3.01%", h("b", {}, "Across the whole backtest: "), "at 168 hours TimesFM's MAPE was 6.04% vs plan 3.01%, though only the first day of that plan would exist at a week-ahead origin. A post-holiday context effect is a hypothesis, not a tested cause.");
   const out = right
     ? result("ok", "✓", h("b", {}, "You called it. "), `${name[winner]} was closer on this illustrative ${span}.`)
