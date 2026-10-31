@@ -172,8 +172,7 @@ light-edit rate fell from 61% to 44%, until version tagging brought it back.
   live in March 2026.
 - **First reply:** median 15.5 h (23,132 tickets with a written reply, January
   2022 – July 2025) → 2.4 h (9,800 such tickets, January–June 2026), while
-  monthly volume tripled. On the 48 municipalities in both periods: 15.1 h →
-  2.6 h.
+  monthly volume tripled.
 - **Drafts:** 61% sent with light or no edits (under 15% of characters
   changed).
 - **Caveat:** before/after, not controlled; some municipalities were not yet
