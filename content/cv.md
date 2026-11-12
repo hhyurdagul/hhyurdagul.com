@@ -4,7 +4,7 @@ description = "My experience as a machine learning engineer and R&D lead, along 
 
 [extra]
 subtitle = "Machine learning engineer and R&D lead"
-updated = "October 2026"
+updated = "November 2026"
 +++
 
 ## Profile
@@ -68,7 +68,7 @@ I start with the decision a model needs to support: what the target means, what 
 
 <p class="cv-meta">Adana, Türkiye</p>
 
-#### MSc in Computer Engineering <span class="when">Aug 2023 – Nov 2026 (expected)</span>
+#### MSc in Computer Engineering <span class="when">Aug 2023 – Nov 2026</span>
 
 My thesis estimates fish length from a single photo and the recorded species, without measured depth or camera calibration. On 348 held-out angler photos, the best pipeline reaches 5.53 cm MAE, 36.9% below a species-mean baseline.
 
