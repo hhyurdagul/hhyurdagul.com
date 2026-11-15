@@ -32,4 +32,4 @@ which made me smile because—as it seems—I really love writing. All of this
 enlightenment has made me discover serendipity through serendipity. The joy of
 serendipity it is.
 
-[Creator](https://barribob.itch.io/) - [Game](https://barribob.itch.io/shrines-of-wrath) - I couldn't find the music.
+[Game](https://barribob.itch.io/shrines-of-wrath) - Musician: Dvir Silverstone - Music: I couldn’t find it.
