@@ -1,8 +1,15 @@
 +++
-title = "After Billion Tokens It Is Time to Say Goodbye to Hermes"
+title = "After Four Months With Hermes It Is Time to Say Goodbye"
 description = "Four months of living with Hermes on a $5 VPS: what worked, what got heavy, and what I want from an always-on agent."
 date = 2026-11-12
+aliases = ["/writing/after-billion-tokens-it-is-time-to-say-goodbye-to-hermes/"]
+
+[extra]
+cover = "images/writing/after-four-months-with-hermes.png"
+cover_alt = "Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills"
 +++
+
+{{ figure(src="/images/writing/after-four-months-with-hermes.png", alt="Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills") }}
 
 Only AI usage here: Hey agent, please introduce some headings to this text, and do not ever and ever change anything. Thanks. 
 
@@ -12,7 +19,7 @@ Only AI usage here: Hey agent, please introduce some headings to this text, and 
 
 Remember when the idea was new, the always on agent that can help you with your tasks etc, it is the birth of Jarvis, and being an engineer myself, I have always hated bloated software like every js ecosystem, and electron, so I had to do some research to find the best tool for this idea of "AI Assistant". As we know it was first popularized as clawdbot (renamed as [openclaw](https://openclaw.ai)), then we saw [Hermes](https://github.com/NousResearch/hermes-agent), and through my research there were countless others like [nullclaw](https://github.com/nullclaw/nullclaw), [zeroclaw](https://github.com/zeroclaw-labs/zeroclaw), some written in Rust, some in Zig etc, and at the time I remember all of them were just glorified agentic loops that run as a system service, and at your service the time you texted them, etc, you know the drill. Hermes on the other hand was the first one to come up with the idea of **reinforcement thingy**, where agent learns from your behavior and writes some skills, and reinforces them based on your use which was great. I installed it the minute I saw it but it was written in Python and was very bloated, but the vibes were there, I liked the onboarding, and some other things about it. 
 
-What I didn't like at first is that, it downloaded a bunch of tools, I remember even though I opted out of computer use, it insisted on downloading the [cua tool](https://github.com/trycua/cua), it had and still has disgusting bloated web/desktop app—desktop app was not there at first though—and some other similar things, but it was open source, it is built by some lovable misfits rather than other dude that sold itself to OpenAI. Whatever.
+What I didn't like at first is that, it downloaded a bunch of tools, I remember even though I opted out of computer use, it insisted on downloading the [cua tool](https://github.com/trycua/cua), it had and still has bloated web/desktop app—desktop app was not there at first though—and some other similar things, but it was open source, it is built by some lovable misfits rather than other dude that sold itself to OpenAI. Whatever.
 
 ## Just Ask Hermes
 
@@ -30,7 +37,7 @@ At the time, I was applying for some work, and let me tell you, Hermes was immen
 
 At the time, my wife was (still is) doing some reviews of skincare products, she was storing everything at Google Drive, writing everything into drive docs, and half managing her content on there, which made me realize that it is one of the best use cases for wiki/graph like knowledge base management. I told Hermes, and at the time [Nous](https://nousresearch.com) introduced profiles, I said should we use profiles or should I create a vps for her, Hermes picked vps, wrote some bash scripts to create her user in vps, downloaded her Hermes app, sent first messages, adjusted Soul and Memory for it, left a little note about how I crafted this with love, and we even put gdrive integration there if she would continue there. Long story short, I gave her the access through telegram, and she has used Hermes 3x more than me, and she still uses it.
 
-The sync btw came from my wife's setup, I was normally managing my knowledge vault through git, and it was a bit of a hustle for my wife to work with it, she had two computers (one win desktop, on mac laptop) and wanted to share all the files, and chat between her devices, so for ease of use, I have installed Syncthing on all the devices, connected everything, and now there was no reason to use Google Drive at all. This introduced one major caveat and I still hadn't focus on it to fix it, the media files are too big, I mean images can be tolerated but videos are at least a half gigabyte, so it is shrinking the storage of my beloved vps box (20 GB). Whatever, we can find a way. 
+The sync btw came from my wife's setup, I was normally managing my knowledge vault through git, and it was a bit of a hassle for my wife to work with it, she had two computers (one win desktop, one mac laptop) and wanted to share all the files, and chat between her devices, so for ease of use, I have installed Syncthing on all the devices, connected everything, and now there was no reason to use Google Drive at all. This introduced one major caveat and I still hadn't focused on it to fix it, the media files are too big, I mean images can be tolerated but videos are at least a half gigabyte, so it is shrinking the storage of my beloved vps box (20 GB). Whatever, we can find a way. 
 
 ## Work, Office Files, and Other Tools
 
@@ -62,11 +69,11 @@ Hermes is like a maintenance thing, it is like an old Mercedes, it is cool to dr
 
 ## Resources and Maintenance
 
-With my wife's media storage, and the numbers of Hermes sessions were becoming big. For the curious, just on my user the Hermes install is 1.7 GB, my `~/.hermes` is 4.1 GB. The idle gateway holds about 550 MB of RAM. A headless Chromium it launched on 5 Nov was still running nine days later, over a gigabyte across its processes. And with my wife's Hermes 3.1 of 3.7 GB is in use, and there is no swap. The gateway log has 40 starts since 22 Sep, 31 of them on that first day. And of the issues with Hermes, from maintenance thing is that, the long running processes such as chromium, old versions of code that lives under `~/.hermes`, are just there, Hermes is always running agent, it should clear some of the things but it does not really. I really have manage that, the agent is not thinking that it should work on its infrastructure, of course this is not Hermes issue at all, it would probably be there on other tools as well.
+With my wife's media storage, and the numbers of Hermes sessions were becoming big. For the curious, just on my user the Hermes install is 1.7 GB, my `~/.hermes` is 4.1 GB. The idle gateway holds about 550 MB of RAM. A headless Chromium it launched on 5 Nov was still running nine days later, over a gigabyte across its processes. And with my wife's Hermes 3.1 of 3.7 GB is in use, and there is no swap. The gateway log has 40 starts since 22 Sep, 31 of them on that first day. And of the issues with Hermes, from maintenance thing is that, the long running processes such as chromium, old versions of code that lives under `~/.hermes`, are just there, Hermes is always running agent, it should clear some of the things but it does not really. I really have to manage that, the agent is not thinking that it should work on its infrastructure, of course this is not Hermes issue at all, it would probably be there on other tools as well.
 
 ## What Comes Next
 
-I want to assure the reader that I will not use Grok Bot either, I like it, it is nice, but it does not feel mine, Hermes did, it was mine. Grok Bot kills the need for a VPS as well which sounds nice actually, but as someone who likes having a cloud machine, and freedom to do anything inside is great for me, also it needs another subscription as well, so no no. I will probably build my own which I really consider, or maybe try something like [Maus Bot](https://mausbot.com), take a look at [Open Bot](https://github.com/CopilotKit/openbot) (which I hated way how they work on open source side), maybe [Instinct](https://instinct.co), [Muse](https://ai.meta.com/muse/) etc. Or like I said build my own, which is a big hustle and seems to introduce that "maintenance thing" again, but why not right?
+I want to assure the reader that I will not use Grok Bot either, I like it, it is nice, but it does not feel mine, Hermes did, it was mine. Grok Bot kills the need for a VPS as well which sounds nice actually, but as someone who likes having a cloud machine, and freedom to do anything inside is great for me, also it needs another subscription as well, so no no. I will probably build my own which I really consider, or maybe try something like [Maus Bot](https://mausbot.com), take a look at [Open Bot](https://github.com/CopilotKit/openbot) (which I hated way how they work on open source side), maybe [Instinct](https://instinct.co), [Muse](https://ai.meta.com/muse/) etc. Or like I said build my own, which is a big hassle and seems to introduce that "maintenance thing" again, but why not right?
 
 ## What an Always-On Agent Should Have
 

@@ -17,7 +17,7 @@
   "image": {{ get_url(path=config.extra.og_image) | json_encode | safe }},
   "worksFor": { "@type": "Organization", "name": "Universal Software" },
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "Çukurova University" },
-  "sameAs": [{{ config.extra.github | json_encode | safe }}, {{ config.extra.linkedin | json_encode | safe }}]
+  "sameAs": [{{ config.extra.github | json_encode | safe }}, {{ config.extra.linkedin | json_encode | safe }}, {{ config.extra.x | json_encode | safe }}]
 }
 </script>
 {% endblock head_extra %}

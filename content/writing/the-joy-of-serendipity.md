@@ -2,7 +2,13 @@
 title = "The Joy of Serendipity"
 description = "A relaxing game soundtrack, the urge to make music, and the unexpected joy of writing it all down."
 date = 2026-10-29
+
+[extra]
+cover = "images/writing/the-joy-of-serendipity.jpg"
+cover_alt = "Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate"
 +++
+
+{{ figure(src="/images/writing/the-joy-of-serendipity.jpg", alt="Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate") }}
 
 I was originally thinking of something other than serendipity—well, actually,
 not other than. I was thinking of the joy of note-taking, and also about the game
