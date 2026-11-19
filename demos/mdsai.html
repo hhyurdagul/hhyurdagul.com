@@ -87,14 +87,16 @@ h1, h2, h3, h4 { margin: 0; }
 .prog-row b { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .prog-row .muted { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .segs { display: grid; flex: none; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 8rem; margin-left: auto; }
-.seg { height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--border); }
+.seg { position: relative; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--border); }
+/* The bar stays 6px tall; its hit area is 24px. */
+.seg::before { content: ""; position: absolute; inset: -9px 0; }
 .seg.done { background: color-mix(in srgb, var(--accent) 45%, white); }
 .seg.current { background: var(--accent); }
 .seg:not(:disabled):hover { outline: 2px solid var(--accent-soft); }
 
 /* ------------------------------------------------------------ main */
 
-main { min-height: 24rem; padding: 18px 0 22px; }
+.stage-area { min-height: 24rem; padding: 18px 0 22px; }
 .reveal { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .eyebrow { color: var(--accent); font-size: 12.5px; font-weight: 650; letter-spacing: 0.01em; }
@@ -159,7 +161,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .btn.counting::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: rgb(255 255 255 / 0.8); transform-origin: left; animation: count var(--dur, 6s) linear forwards; }
 @keyframes count { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .submit { width: 100%; margin-top: 4px; padding: 11px; font-size: 15px; }
-.submit.pulse { animation: pulse 1.8s ease-in-out infinite; }
+.submit.pulse { animation: pulse 1.8s ease-in-out 2; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
 .note { margin-top: 12px; }
 
@@ -178,7 +180,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .scatter .nn { stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.4; }
 .scatter .me { transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.25, 1); }
 .scatter .core { fill: var(--text); stroke: #fff; stroke-width: 2.5; }
-.scatter .halo { fill: none; stroke: var(--accent); stroke-width: 2; animation: halo 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.scatter .halo { fill: none; stroke: var(--accent); stroke-width: 2; animation: halo 1.6s ease-out 3; transform-box: fill-box; transform-origin: center; }
 @keyframes halo { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3); opacity: 0; } }
 .vec { display: flex; align-items: center; gap: 2px; height: 34px; }
 .vec i { width: 4px; height: var(--h); border-radius: 2px; background: var(--c); }
@@ -326,7 +328,7 @@ details[open] > summary::after { transform: rotate(180deg); }
     <div class="wrap prog-row"><b id="prog-title"></b><span class="muted" id="prog-ticket"></span><div class="segs" id="segs" role="group" aria-label="Steps"></div></div>
   </div>
 
-  <main><div class="wrap" id="stage"></div></main>
+  <div class="stage-area"><div class="wrap" id="stage"></div></div>
 
   <nav class="nav" aria-label="Walkthrough controls">
     <div class="wrap">
@@ -711,6 +713,15 @@ const stripCites = (line) => line.replace(/\s*\[\d+\]/g, "");
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).join("");
 const announce = (text) => { $("announce").textContent = text; };
 
+// A re-render removes whatever had keyboard focus. Park it on the new heading
+// so keyboard users keep their place instead of falling back to the page.
+function focusHeading() {
+  const heading = $("stage").querySelector("h3");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -891,7 +902,7 @@ function choice(text, name, items) {
   const btn = h("button", { class: "choice-btn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", title: `Change ${name.toLowerCase()}` }, text);
   const menu = h("span", { class: "menu", role: "menu", "aria-label": name, hidden: true }, items.map((it) => {
     const b = h("button", { class: "menu-item", type: "button", role: "menuitemradio", "aria-checked": String(it.on) }, h("b", {}, it.label), it.sub ? h("span", {}, it.sub) : null);
-    b.onclick = () => { closeMenus(); if (!it.on) it.pick(); };
+    b.onclick = () => { closeMenus(); if (it.on) btn.focus(); else it.pick(); };
     return b;
   }));
   btn.onclick = () => {
@@ -910,13 +921,13 @@ function choice(text, name, items) {
   const wrap = h("span", { class: "choice" }, btn, menu);
   wrap.onkeydown = (e) => {
     if (menu.hidden) return;
-    if (e.key === "Escape") { closeMenus(); btn.focus(); }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      const list = [...menu.children];
-      const i = list.indexOf(root.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
-      list[(i + list.length) % list.length].focus();
-    }
+    if (e.key === "Escape" || e.key === "Tab") { closeMenus(); btn.focus(); return; }
+    const list = [...menu.children];
+    const i = list.indexOf(root.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    list[(to + list.length) % list.length].focus();
   };
   return wrap;
 }
@@ -939,12 +950,15 @@ function renderProgress() {
   const s = cur();
   $("prog-title").textContent = `Step ${S.step + 1} of ${list.length} · ${list[S.step].title}`;
   $("prog-ticket").textContent = `${s.ticket} · ${s.subject}`;
-  $("segs").replaceChildren(...list.map((st, i) => {
+  const segs = $("segs");
+  const focused = [...segs.children].indexOf(root.activeElement);
+  segs.replaceChildren(...list.map((st, i) => {
     const state = i === S.step ? "current" : i <= S.reached ? "done" : "";
     const b = h("button", { class: `seg ${state}`, type: "button", disabled: i > S.reached, "aria-label": `Step ${i + 1}: ${st.title}`, title: st.title, "aria-current": i === S.step ? "step" : null });
     b.onclick = () => go(i);
     return b;
   }));
+  if (focused >= 0) segs.children[focused].focus({ preventScroll: true });
 }
 
 function updateNav() {
@@ -1012,11 +1026,13 @@ function advance() {
 
 function select(i, scroll = true) {
   stopCountdown();
+  const lost = $("stage").contains(root.activeElement) || $("segs").contains(root.activeElement);
   const tk = ++S.token;
   Object.assign(S, { sc: i, phase: "compose", step: 0, reached: -1, decided: null, typed: false, busy: false, fast: false });
   renderProgress();
   renderCompose();
   updateNav();
+  if (lost) focusHeading();
   if (scroll) bringIntoView();
   typeTicket(tk).catch((e) => { if (e !== CANCEL) throw e; });
 }
@@ -1090,10 +1106,13 @@ async function go(i) {
   updateNav();
   announce(`Step ${i + 1}: ${META[key].title}`);
   const stage = $("stage");
+  const lost = stage.contains(root.activeElement);
   stage.replaceChildren();
   bringIntoView();
+  const render = RENDER[key](stage, cur(), makeWait(tk, seen));
+  if (lost) focusHeading();
   try {
-    await RENDER[key](stage, cur(), makeWait(tk, seen));
+    await render;
   } catch (e) {
     if (e === CANCEL) return;
     throw e;
@@ -1482,6 +1501,8 @@ function decide(kind) {
 function renderDecision(scroll) {
   const s = cur();
   const reviewer = PEOPLE[s.review.by];
+  // The pressed button is disabled below; the outcome takes focus so it is read out.
+  const hadFocus = D.actions.contains(root.activeElement);
   for (const b of D.actions.querySelectorAll("button")) {
     b.disabled = true;
     if (b.dataset.k === S.decided) b.classList.add("chosen");
@@ -1493,6 +1514,7 @@ function renderDecision(scroll) {
     reject: result("bad", "✕", h("b", {}, "Rejected. "), `${reviewer.name} writes the reply, and the rejected draft joins next month's regression set.`),
   }[S.decided];
   D.stage.append(out, customerView(s, S.decided), why("review"));
+  if (hadFocus) { out.tabIndex = -1; out.focus({ preventScroll: true }); }
   if (scroll) show(out, D.stage.lastChild);
 }
 

@@ -6,15 +6,16 @@
 {#- The screenshot fills the card, cropped to its top centre. Previews are
     sized by height, since wide captures fill the frame's height.
     `card_image` overrides `screenshot` when the social preview and the card
-    need different crops. #}
-{% macro card(project, summary=true) %}
+    need different crops. `priority`: "lazy" (default) for cards below the
+    fold, "eager" for cards in the first viewport, "high" for the likely LCP image. #}
+{% macro card(project, summary=true, priority="lazy") %}
 {% set src = project.extra.card_image | default(value=project.extra.screenshot) %}
 {% if project.extra.card_description %}{% set text = project.extra.card_description %}{% else %}{% set text = project.description %}{% endif %}
 <li>
   <a class="card" href="{{ project.permalink }}">
     {% set preview = resize_image(path=src, height=600, op="fit_height", format="webp", quality=82) %}
     <span class="card-frame">
-      <img src="{{ preview.url }}" alt="{{ project.extra.card_image_alt | default(value=project.extra.screenshot_alt | default(value='')) }}" width="{{ preview.width }}" height="{{ preview.height }}" loading="lazy" decoding="async">
+      <img src="{{ preview.url }}" alt="{{ project.extra.card_image_alt | default(value=project.extra.screenshot_alt | default(value='')) }}" width="{{ preview.width }}" height="{{ preview.height }}"{% if priority == "lazy" %} loading="lazy"{% elif priority == "high" %} fetchpriority="high"{% endif %} decoding="async">
     </span>
     <span class="card-title"><span class="card-name">{{ project.extra.short_title | default(value=project.title) }}</span>{% if project.extra.status %}<span class="card-status">{{ project.extra.status }}</span>{% endif %}</span>
     {% if summary %}<span class="card-summary">{{ text }}</span>{% endif %}

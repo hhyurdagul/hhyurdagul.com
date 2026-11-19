@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}{{ config.title }}{% endblock title %}</title>
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
@@ -28,6 +29,20 @@
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg', cachebust=true) }}">
   <link rel="apple-touch-icon" href="{{ get_url(path='apple-touch-icon.png') }}">
   {% block head_extra %}{% endblock head_extra %}
+  {#- Hold first paint, and so the view-transition snapshot, until the header with the title is parsed. #}
+  <link rel="expect" href="#directory" blocking="render">
+  {#- Prefetch same-site pages on hover/pointerdown. Prefetch, not prerender: a
+      prerendered page would run count.js and record views nobody made. #}
+  <script type="speculationrules">
+  {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*.pdf"}}]}, "eagerness": "moderate"}]}
+  </script>
+  {%- if config.extra.goatcounter %}
+  {#- Cookieless analytics. Pinned count.v5.js so SRI holds; count.js skips localhost on its own. #}
+  <script data-goatcounter="https://{{ config.extra.goatcounter }}.goatcounter.com/count"
+          async fetchpriority="low" src="https://gc.zgo.at/count.v5.js"
+          integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  {%- endif %}
 </head>
 <body data-section="{% if section and section.path == '/' %}home{% elif section or page %}page{% else %}404{% endif %}">
   {% set is_home = section and section.path == "/" %}

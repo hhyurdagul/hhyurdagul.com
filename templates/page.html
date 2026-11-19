@@ -8,7 +8,8 @@
 {% block content %}
 <article{% if is_project %} class="project-page"{% elif is_writing %} class="post"{% endif %}>
   <div class="prose">
-    {{ page.content | safe }}
+    {#- Wide tables scroll inside a keyboard-focusable, named region; the table keeps its table semantics. #}
+    {{ page.content | replace(from="<table>", to='<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>') | replace(from="</table>", to="</table></div>") | safe }}
   </div>
   {% block page_footer %}{% endblock page_footer %}
 </article>

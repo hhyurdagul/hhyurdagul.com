@@ -9,6 +9,7 @@
 {% block content %}
 <h2 class="visually-hidden">All projects</h2>
 <ul class="card-grid">
-  {% for item in section.pages %}{{ dir::card(project=item) }}{% endfor %}
+  {#- Two columns at the reading width: the first two rows show in a desktop first viewport. #}
+  {% for item in section.pages %}{% if loop.first %}{% set priority = "high" %}{% elif loop.index <= 4 %}{% set priority = "eager" %}{% else %}{% set priority = "lazy" %}{% endif %}{{ dir::card(project=item, priority=priority) }}{% endfor %}
 </ul>
 {% endblock content %}

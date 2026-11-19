@@ -16,6 +16,8 @@ x = "https://x.com/hhyurdagul"
 email = "mailto:hhyurdagul@gmail.com"
 logo_text = "hhyurdagul"
 og_image = "assets/og.png"
+# GoatCounter site code: counts go to https://<code>.goatcounter.com. Remove to disable analytics.
+goatcounter = "hhyurdagul"
 
 [languages.en]
 title = "Hasan Hüseyin Yurdagül"

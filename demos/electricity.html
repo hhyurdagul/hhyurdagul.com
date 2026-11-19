@@ -84,14 +84,16 @@ h1, h2, h3, h4 { margin: 0; }
 .prog-row b { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .prog-row .muted { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .segs { display: grid; flex: none; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 8rem; margin-left: auto; }
-.seg { height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--border); }
+.seg { position: relative; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--border); }
+/* The bar stays 6px tall; its hit area is 24px. */
+.seg::before { content: ""; position: absolute; inset: -9px 0; }
 .seg.done { background: color-mix(in srgb, var(--accent) 45%, white); }
 .seg.current { background: var(--accent); }
 .seg:not(:disabled):hover { outline: 2px solid var(--accent-soft); }
 
 /* ------------------------------------------------------------ main */
 
-main { min-height: 24rem; padding: 18px 0 22px; }
+.stage-area { min-height: 24rem; padding: 18px 0 22px; }
 .reveal { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .eyebrow { color: var(--accent); font-size: 12.5px; font-weight: 650; letter-spacing: 0.01em; }
@@ -149,7 +151,7 @@ details[open] > summary::after { transform: rotate(180deg); }
 .btn.counting::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: rgb(255 255 255 / 0.8); transform-origin: left; animation: count var(--dur, 6s) linear forwards; }
 @keyframes count { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .submit { width: 100%; margin-top: 14px; padding: 11px; font-size: 15px; }
-.submit.pulse { animation: pulse 1.8s ease-in-out infinite; }
+.submit.pulse { animation: pulse 1.8s ease-in-out 2; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
 
 /* intro */
@@ -319,7 +321,7 @@ details[open] > summary::after { transform: rotate(180deg); }
     <div class="wrap prog-row"><b id="prog-title"></b><span class="muted" id="prog-day"></span><div class="segs" id="segs" role="group" aria-label="Steps"></div></div>
   </div>
 
-  <main><div class="wrap" id="stage"></div></main>
+  <div class="stage-area"><div class="wrap" id="stage"></div></div>
 
   <nav class="nav" aria-label="Walkthrough controls">
     <div class="wrap">
@@ -433,6 +435,16 @@ const CANCEL = Symbol("cancel");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cur = () => SCENARIOS[S.sc];
 const announce = (text) => { $("announce").textContent = text; };
+
+// A re-render removes whatever had keyboard focus. Park it on the new heading
+// so keyboard users keep their place instead of falling back to the page.
+function focusHeading() {
+  const heading = $("stage").querySelector("h3");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
 const fmtPct = (x, d = 2) => `${x.toFixed(d)}%`;
 const gwh = (v) => (v / 1000).toFixed(1);
 const horizonLabel = (s) => `${s.horizon} h ahead`;
@@ -615,7 +627,7 @@ function choice(text, name, items) {
   const btn = h("button", { class: "choice-btn", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", title: `Change ${name.toLowerCase()}` }, text);
   const menu = h("span", { class: "menu", role: "menu", "aria-label": name, hidden: true }, items.map((it) => {
     const b = h("button", { class: "menu-item", type: "button", role: "menuitemradio", "aria-checked": String(it.on) }, h("b", {}, it.label), it.sub ? h("span", {}, it.sub) : null);
-    b.onclick = () => { closeMenus(); if (!it.on) it.pick(); };
+    b.onclick = () => { closeMenus(); if (it.on) btn.focus(); else it.pick(); };
     return b;
   }));
   btn.onclick = () => {
@@ -634,13 +646,13 @@ function choice(text, name, items) {
   const wrap = h("span", { class: "choice" }, btn, menu);
   wrap.onkeydown = (e) => {
     if (menu.hidden) return;
-    if (e.key === "Escape") { closeMenus(); btn.focus(); }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      const list = [...menu.children];
-      const i = list.indexOf(root.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
-      list[(i + list.length) % list.length].focus();
-    }
+    if (e.key === "Escape" || e.key === "Tab") { closeMenus(); btn.focus(); return; }
+    const list = [...menu.children];
+    const i = list.indexOf(root.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    list[(to + list.length) % list.length].focus();
   };
   return wrap;
 }
@@ -663,12 +675,15 @@ function renderProgress() {
   const s = cur();
   $("prog-title").textContent = `Step ${S.step + 1} of ${list.length} · ${list[S.step].title}`;
   $("prog-day").textContent = `${s.title} · ${horizonLabel(s)}`;
-  $("segs").replaceChildren(...list.map((st, i) => {
+  const segs = $("segs");
+  const focused = [...segs.children].indexOf(root.activeElement);
+  segs.replaceChildren(...list.map((st, i) => {
     const state = i === S.step ? "current" : i <= S.reached ? "done" : "";
     const b = h("button", { class: `seg ${state}`, type: "button", disabled: i > S.reached, "aria-label": `Step ${i + 1}: ${st.title}`, title: st.title, "aria-current": i === S.step ? "step" : null });
     b.onclick = () => go(i);
     return b;
   }));
+  if (focused >= 0) segs.children[focused].focus({ preventScroll: true });
 }
 
 function updateNav() {
@@ -806,11 +821,13 @@ const illus = (text = "Illustrative curves; metrics are from the April–June 20
 
 function select(i, scroll = true) {
   stopCountdown();
+  const lost = $("stage").contains(root.activeElement) || $("segs").contains(root.activeElement);
   const tk = ++S.token;
   Object.assign(S, { sc: i, phase: "intro", step: 0, reached: -1, bet: null, ready: false, busy: false, fast: false });
   renderProgress();
   const spark = renderIntro();
   updateNav();
+  if (lost) focusHeading();
   if (scroll) bringIntoView();
   playIntro(tk, spark).catch((e) => { if (e !== CANCEL) throw e; });
 }
@@ -879,10 +896,13 @@ async function go(i) {
   updateNav();
   announce(`Step ${i + 1}: ${META[key].title}`);
   const stage = $("stage");
+  const lost = stage.contains(root.activeElement);
   stage.replaceChildren();
   bringIntoView();
+  const render = RENDER[key](stage, cur(), makeWait(tk, seen));
+  if (lost) focusHeading();
   try {
-    await RENDER[key](stage, cur(), makeWait(tk, seen));
+    await render;
   } catch (e) {
     if (e === CANCEL) return;
     throw e;
@@ -1256,6 +1276,8 @@ function renderOutcome(animate) {
   const span = s.horizon === 24 ? "day" : "week";
   const winner = d.mapeTf < d.mapePlan ? "tf" : "plan";
   const name = { tf: "TimesFM", plan: "The EPİAŞ plan" };
+  // The pressed button is disabled below; the verdict takes focus so it is read out.
+  const hadFocus = actions.contains(root.activeElement);
   for (const b of actions.querySelectorAll("button")) {
     b.disabled = true;
     if (b.dataset.k === S.bet) b.classList.add("chosen");
@@ -1298,6 +1320,7 @@ function renderOutcome(animate) {
     ? result("ok", "✓", h("b", {}, "You called it. "), `${name[winner]} was closer on this illustrative ${span}.`)
     : result("bad", "✕", h("b", {}, "Not this time. "), `${name[winner]} was closer on this illustrative ${span}.`);
   stage.append(out, real, why("compare"));
+  if (hadFocus) { out.tabIndex = -1; out.focus({ preventScroll: true }); }
   if (animate) show(out, stage.lastChild);
 }
 

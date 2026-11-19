@@ -115,10 +115,13 @@
 
 /* ------------------------------------------------------------------- base */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Layered so any unlayered rule can override it without a specificity fight. */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 }
 
 html {
@@ -322,7 +325,9 @@ body[data-section="home"] {
   }
 
   & li + li::before {
+    /* Decorative separator: shown, not announced. */
     content: "/";
+    content: "/" / "";
     padding-inline: 0.5ch;
     color: var(--border-strong);
   }
@@ -417,7 +422,11 @@ body[data-section="home"] {
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: translate 200ms, stroke 200ms;
+    transition: stroke 200ms;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 200ms, stroke 200ms;
+    }
   }
 
   & > h2 a:hover .arrow,
@@ -525,7 +534,10 @@ body[data-section="home"] {
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
   }
 }
 
@@ -574,7 +586,7 @@ body[data-section="home"] {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  /* Default scrollbar width: a thin thumb is too small a target. */
   scrollbar-color: var(--border-strong) transparent;
 
   & > li {
@@ -648,6 +660,10 @@ body[data-section="home"] {
 
   & > * + * {
     margin-top: 1.25rem;
+  }
+
+  & :is(p, li, blockquote) {
+    text-wrap: pretty;
   }
 
   & :is(h2, h3, h4) {
@@ -736,6 +752,7 @@ body[data-section="home"] {
 
     & ol > li:not(:last-child)::after {
       content: "↓";
+      content: "↓" / "";
       position: absolute;
       bottom: -1.5rem;
       left: 50%;
@@ -801,6 +818,7 @@ body[data-section="home"] {
 
       & ol > li:not(:last-child)::after {
         content: "→";
+        content: "→" / "";
         top: 50%;
         right: -1.25rem;
         bottom: auto;
@@ -828,11 +846,14 @@ body[data-section="home"] {
     line-height: 1.7;
   }
 
-  & table {
-    display: block;
-    width: 100%;
+  /* Wide tables scroll in their own focusable region (see page.html), so the
+     table itself keeps its native display and semantics. */
+  & .table-scroll {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  & table {
     border-collapse: collapse;
     font-size: 0.8125rem;
     line-height: 1.7;
@@ -912,6 +933,7 @@ body[data-section="home"] {
 
     &::after {
       content: "+";
+      content: "+" / "";
       flex: none;
       color: var(--muted);
     }
@@ -947,6 +969,7 @@ body[data-section="home"] {
 .engagements[open] > summary::after,
 .engagement[open] > summary::after {
   content: "−";
+  content: "−" / "";
 }
 
 /* Method notes fold the caveats behind a result; same affordance as the
@@ -972,6 +995,7 @@ body[data-section="home"] {
 
     &::after {
       content: "+";
+      content: "+" / "";
       flex: none;
       color: var(--muted);
       font-weight: 400;
@@ -984,6 +1008,7 @@ body[data-section="home"] {
 
   &[open] > summary::after {
     content: "−";
+    content: "−" / "";
   }
 }
 
@@ -1054,18 +1079,5 @@ body[data-section="home"] {
 
   .prose .when {
     white-space: normal;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after,
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }
