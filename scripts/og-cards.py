@@ -1,6 +1,7 @@
-"""Render the site's social-preview card (1200x630 PNG).
+"""Render the site's social-preview card (1200x630 JPEG).
 
-Writes static/assets/og.png in the site's own type and colours.
+Writes static/assets/og.jpg in the site's own type and colours. JPEG keeps
+the wallpaper texture under WhatsApp's practical ~300 KB preview limit.
 Run with `nix run .#og-cards` from the repository root.
 """
 import html
@@ -12,6 +13,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path.cwd()
 FONTS = ROOT / "static" / "fonts"
+WALLPAPER = ROOT / "static" / "images" / "wallpaper" / "light.webp"
 config = tomllib.loads((ROOT / "zola.toml").read_text())
 AUTHOR = config["extra"]["author"]
 ROLE = config["translations"]["role"]
@@ -30,16 +32,24 @@ STYLE = (
     face("Source Serif 4", "source-serif-4-{}-opsz-normal.woff2", "200 900")
     + face("Inter", "inter-{}-opsz-normal.woff2", "100 900")
     + face("JetBrains Mono", "jetbrains-mono-{}-wght-normal.woff2", "100 800")
+    + f"""
+:root{{--bg:#F5EDE3;--text:#3A302A;--accent:#94461C;
+      --muted:color-mix(in srgb,var(--text) 85%,var(--bg));
+      --border:color-mix(in srgb,var(--bg),var(--text) 22%);
+      --border-strong:color-mix(in srgb,var(--bg),var(--text) 30%)}}
+html,body{{margin:0;width:1200px;height:630px;color:var(--text);
+  background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent)),
+    url("{WALLPAPER.as_uri()}") center/cover no-repeat,var(--bg)}}
+"""
     + """
-html,body{margin:0;width:1200px;height:630px;background:#F6F7F8;color:#0E1013}
 .card{box-sizing:border-box;width:1200px;height:630px;padding:84px 96px;display:flex;flex-direction:column}
-.path{font:400 24px/1 "JetBrains Mono",monospace;color:#6B717A}
-.path b{font-weight:400;color:#0E1013}.path i{font-style:normal;color:#B9C0C9}
+.path{font:400 24px/1 "JetBrains Mono",monospace;color:var(--muted)}
+.path b{font-weight:400;color:var(--text)}.path i{font-style:normal;color:var(--border-strong)}
 h1{margin:60px 0 0;font:500 var(--size)/1.06 "Source Serif 4",serif;letter-spacing:-0.012em;text-wrap:balance}
-.sub{margin-top:26px;font:400 32px/1.35 "Inter",sans-serif;color:#474C54}
+.sub{margin-top:26px;font:400 32px/1.35 "Inter",sans-serif;color:var(--muted)}
 .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;
-      border-top:2px solid #DCE0E5;padding-top:28px;font:400 26px/1 "Inter",sans-serif;color:#6B717A}
-.foot span:first-child{color:#1E3FA0}
+      border-top:2px solid var(--border);padding-top:28px;font:400 26px/1 "Inter",sans-serif;color:var(--muted)}
+.foot span:first-child{color:var(--accent)}
 """
 )
 
@@ -57,7 +67,7 @@ def card(path, title, sub, foot_right, size):
 
 
 def main():
-    target = ROOT / "static" / "assets" / "og.png"
+    target = ROOT / "static" / "assets" / "og.jpg"
     document = card([HANDLE, "home"], AUTHOR, ROLE, "CV · Contact", 92)
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -73,7 +83,7 @@ def main():
                 ".filter(f => !document.fonts.check(`16px '${f}'`))")
             if missing:
                 raise SystemExit(f"fonts did not load for {target.name}: {missing}")
-            page.screenshot(path=str(target))
+            page.screenshot(path=str(target), type="jpeg", quality=85)
             print(f"rendered {target.relative_to(ROOT)}")
         browser.close()
 

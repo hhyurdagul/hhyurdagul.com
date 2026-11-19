@@ -17,7 +17,7 @@
       });
 
       # Card renderers, run from the repository root:
-      # `nix run .#og-cards` → the site's social-preview card (static/assets/og.png).
+      # `nix run .#og-cards` → the site's social-preview card (static/assets/og.jpg).
       # `nix run .#mdsai-card` → the MdsAI project card (static/images/projects/mdsai-card.png).
       apps = forAllSystems (pkgs:
         let

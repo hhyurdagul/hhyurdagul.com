@@ -15,7 +15,7 @@ linkedin = "https://linkedin.com/in/hhyurdagul"
 x = "https://x.com/hhyurdagul"
 email = "mailto:hhyurdagul@gmail.com"
 logo_text = "hhyurdagul"
-og_image = "assets/og.png"
+og_image = "assets/og.jpg"
 # GoatCounter site code: counts go to https://<code>.goatcounter.com. Remove to disable analytics.
 goatcounter = "hhyurdagul"
 

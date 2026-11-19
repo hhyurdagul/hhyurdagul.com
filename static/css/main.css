@@ -90,19 +90,20 @@
 :root {
   color-scheme: light dark;
 
-  /* Parchment by day, Nocturne by night. Warm neutrals with a blue accent;
-     intermediate tones preserve the same hierarchy in both schemes. */
-  --bg: light-dark(#F7F2E8, #141312);
-  --text: light-dark(#292524, #EEEAE2);
+  /* Dust by day, Ember by night: shared with the desktop bar and sampled from
+     the wallpapers. Light accent is darker than the bar's #b0521a to hold 4.5:1
+     on surfaces; intermediate tones keep the same hierarchy in both schemes. */
+  --bg: light-dark(#F5EDE3, #1A1715);
+  --text: light-dark(#3A302A, #EBDFD2);
   --surface: color-mix(in srgb, var(--bg), var(--text) 5%);
   --surface-2: color-mix(in srgb, var(--bg), var(--text) 9%);
   --mat: var(--surface);
-  --border: color-mix(in srgb, var(--bg), var(--text) 15%);
+  --border: color-mix(in srgb, var(--bg), var(--text) 22%);
   --border-strong: color-mix(in srgb, var(--bg), var(--text) 30%);
   --text-2: color-mix(in srgb, var(--text) 92%, var(--bg));
   --muted: color-mix(in srgb, var(--text) 85%, var(--bg));
   --prose: var(--text);
-  --accent: light-dark(#285B8F, #8AAFE0);
+  --accent: light-dark(#94461C, #E8955E);
   --selection: color-mix(in srgb, var(--bg), var(--accent) 25%);
 
   --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
@@ -132,11 +133,30 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font: 400 1rem/1.65 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft wallpaper: a pre-blurred image under a veil of the page colour.
+   A fixed layer, not background-attachment: fixed, which iOS ignores. */
+body::before {
+  --wallpaper: url("../images/wallpaper/light.webp");
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--bg) 80%, transparent)),
+    var(--wallpaper) center / cover no-repeat;
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  body::before {
+    --wallpaper: url("../images/wallpaper/dark.webp");
+  }
 }
 
 :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
