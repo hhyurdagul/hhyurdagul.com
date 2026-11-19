@@ -1,0 +1,22 @@
+{#- Plays on the reader's click and loops until paused. #}
+<div id="soundtrack" class="soundtrack">
+  <button type="button" class="soundtrack-toggle" aria-pressed="false" aria-label="Soundtrack: {{ page.extra.music_title }}">
+    <svg class="soundtrack-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path class="soundtrack-play" d="M5 3.5v9l7-4.5z"/>
+      <path class="soundtrack-pause" d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z"/>
+    </svg>
+    <span class="soundtrack-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="soundtrack-title">{{ page.extra.music_title }}</span>
+  </button>
+  <audio src="{{ get_url(path=page.extra.music) }}" preload="none" loop></audio>
+</div>
+<script>
+{
+  const player = document.getElementById("soundtrack");
+  const audio = player.querySelector("audio");
+  const toggle = player.querySelector("button");
+  toggle.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
+  audio.addEventListener("play", () => toggle.setAttribute("aria-pressed", "true"));
+  audio.addEventListener("pause", () => toggle.setAttribute("aria-pressed", "false"));
+}
+</script>

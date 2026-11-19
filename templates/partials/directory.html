@@ -32,6 +32,7 @@
 {% elif is_writing %}
   {% if page %}
   <h1 class="sheet-title">{{ page.title }}</h1>
+  {% if page.extra.music %}{% include "partials/soundtrack.html" %}{% endif %}
   <p class="sheet-meta"><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%d %B %Y") }}</time> · {{ page.reading_time }} min read</p>
   {% else %}
   <h1 class="sheet-title">{{ section.title }}</h1>

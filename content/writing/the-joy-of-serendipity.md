@@ -6,6 +6,8 @@ date = 2026-10-29
 [extra]
 cover = "images/writing/the-joy-of-serendipity.jpg"
 cover_alt = "Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate"
+music = "audio/shrines-of-wrath.mp3"
+music_title = "Shrines of Wrath · Dvir Silverstone"
 +++
 
 {{ figure(src="/images/writing/the-joy-of-serendipity.jpg", alt="Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate") }}
@@ -38,4 +40,4 @@ which made me smile because—as it seems—I really love writing. All of this
 enlightenment has made me discover serendipity through serendipity. The joy of
 serendipity it is.
 
-[Game](https://barribob.itch.io/shrines-of-wrath) - Musician: Dvir Silverstone - Music: I couldn’t find it.
+[Game](https://barribob.itch.io/shrines-of-wrath) - Musician: Dvir Silverstone - Music: I couldn’t find it the link but recorded with obs, it is the music you are currently listening through the page.

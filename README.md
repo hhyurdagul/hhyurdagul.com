@@ -18,5 +18,7 @@ steps listed in a TOML file next to the page, so they follow the theme.
 Project cards use `extra.card_image` when set, otherwise `extra.screenshot`. Rerun
 `nix run .#mdsai-card` when the MdsAI headline number in `scripts/mdsai-card.py` changes,
 then delete its old copy in `static/processed_images/`.
+Writing posts can carry a soundtrack: `extra.music` (a path under `static/`) and
+`extra.music_title` add a small looping play/pause pill under the title.
 
 Pushes to `master` deploy to GitHub Pages.
