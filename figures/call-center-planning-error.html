@@ -1,0 +1,51 @@
+<div>
+<style>
+#fig-call-center-planning-error .bars > .hd > * { color: var(--muted); font: 400 0.6875rem/1.4 var(--font-mono); }
+</style>
+<p class="fig-title">Does the model beat copying last week?</p>
+<p class="fig-sub">Mean absolute error on two held-out weeks, lower is better. Switch the target: handling time wins both weeks, call volume only one.</p>
+<div class="fig-body">
+<ul class="bars" style="--max:100">
+<li class="hd"><span></span><span></span><span class="bar-value" data-k="unit">MAE, s</span></li>
+<li data-row="apr"><span class="bar-label"><b>Apr 14–18</b><small>2025 · 45 h</small></span><span class="bar-track"><i data-k="m" style="--v:50.2"></i><i data-k="b" style="--v:98.6;--c:var(--c-2)"></i></span><span class="bar-value"><span data-k="v">50.2 · 98.6</span><small data-k="d">−49.1%</small></span></li>
+<li data-row="aug"><span class="bar-label"><b>Aug 18–22</b><small>2025 · 45 h</small></span><span class="bar-track"><i data-k="m" style="--v:53.7"></i><i data-k="b" style="--v:76.2;--c:var(--c-2)"></i></span><span class="bar-value"><span data-k="v">53.7 · 76.2</span><small data-k="d">−29.5%</small></span></li>
+</ul>
+<div class="legend"><span style="--c:var(--c-1)">CatBoost</span><span style="--c:var(--c-2)">same hour last week (baseline)</span></div>
+<div class="fig-controls">
+<span id="fig-ccp-target">Target</span>
+<div class="seg" role="group" aria-labelledby="fig-ccp-target">
+<button type="button" aria-pressed="true" data-t="aht">Handling time</button>
+<button type="button" aria-pressed="false" data-t="calls">Calls per hour</button>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.currentScript.closest('.fig');
+  // MAE per held-out week: [CatBoost, last week, change in MAE].
+  const data = {
+    aht: { max: 100, unit: 'MAE, s', digits: 1, apr: [50.2, 98.6, '−49.1%'], aug: [53.7, 76.2, '−29.5%'] },
+    calls: { max: 10, unit: 'MAE, calls', digits: 2, apr: [5.84, 6.11, '−4.4%, a tie'], aug: [5.40, 9.18, '−41.2%'] }
+  };
+  function show(t) {
+    const d = data[t];
+    root.querySelector('.bars').style.setProperty('--max', d.max);
+    root.querySelector('[data-k="unit"]').textContent = d.unit;
+    for (const row of ['apr', 'aug']) {
+      const [m, b, ch] = d[row];
+      const li = root.querySelector('[data-row="' + row + '"]');
+      li.querySelector('[data-k="m"]').style.setProperty('--v', m);
+      li.querySelector('[data-k="b"]').style.setProperty('--v', b);
+      li.querySelector('[data-k="v"]').textContent = m.toFixed(d.digits) + ' · ' + b.toFixed(d.digits);
+      li.querySelector('[data-k="d"]').textContent = ch;
+    }
+    for (const btn of root.querySelectorAll('[data-t]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.t === t));
+    }
+  }
+  for (const btn of root.querySelectorAll('[data-t]')) {
+    btn.addEventListener('click', () => show(btn.dataset.t));
+  }
+})();
+</script>
+</div>

@@ -1,0 +1,26 @@
+# Hasan Hüseyin Yurdagül
+
+> Senior ML Engineer and R&D Lead at Universal Software (Türkiye, remote). Builds production LLM systems: on-premises retrieval with fine-tuned local models, sandboxed coding agents with human review, plus computer vision and forecasting. MSc Computer Engineering (Çukurova University, 2026). 8 peer-reviewed papers, 3 as first author. Open to EU relocation; needs visa sponsorship.
+
+Each case study page opens with a short summary (three headline results, what I did, results and limits). The full write-up with data, method, evaluation tables and caveats is in the same HTML inside `<details class="writeup">`.
+
+## CV
+
+- [CV (HTML)](https://hhyurdagul.com/cv/): experience, consulting, skills, education, publications
+- [CV (PDF)](https://hhyurdagul.com/cv/hasan-huseyin-yurdagul-cv.pdf)
+- [ORCID](https://orcid.org/0000-0002-6866-1644): full publication list
+- Contact: hhyurdagul@gmail.com · [GitHub](https://github.com/hhyurdagul) · [LinkedIn](https://linkedin.com/in/hhyurdagul)
+
+## Case studies
+
+- [FlexResolve](https://hhyurdagul.com/projects/flexresolve/): AI support and code-maintenance platform for FlexCity, live in 84 municipalities. Intent routing (re-routing 24% → 7%), on-premises hybrid retrieval (86.4% Recall@1 on 1,236 real questions), QLoRA-tuned Gemma 3 12B on vLLM (preferred in 76% of 1,200 blind comparisons), and a sandboxed coding agent with local PII masking and Teams review. Role: architect, R&D lead.
+- [FloodGuard](https://hhyurdagul.com/projects/floodguard/): river-discharge forecasts running in three Turkish flood warning systems (national TATUS, İSKİ İTEUS, Kocaeli İSU). Attention seq2seq beat four neural baselines on 16 of 20 flood events; a newer global GRU beat persistence at 3 of 4 high-flow stations (best 27.6% vs 44.3% MAPE). Role: AI lead.
+- [MetaTwin](https://hhyurdagul.com/projects/metatwin/): street-level 360° imagery and LiDAR turned into a municipal inventory of road damage, signs and markings, and shop signs matched to registry records; AI pipeline live on a Samsun pilot. Role: leads the AI side and the ReMap partner team; IEEE ISAS 2026 paper, corresponding author.
+- [Muninn](https://hhyurdagul.com/projects/muninn/): open-source Rust LLM agent and MCP server for Markdown vaults; 19 of 20 benchmark tasks passed through a coding agent over MCP. Role: designer and developer. Source: https://github.com/hhyurdagul/muninn
+- [Fishometry](https://hhyurdagul.com/projects/fishometry/): MSc thesis; fish length from one angler photo plus species, no calibration: 5.53 cm MAE on 348 held-out photos, 36.9% below the species-mean baseline.
+- [Electricity Forecasting](https://hhyurdagul.com/projects/electricity-forecasting/): zero-shot TimesFM vs the official Turkish day-ahead plan over 1,824 hours: ahead on ordinary hours (2.39% vs 2.92% MAPE), behind overall (3.47% vs 3.13%) because of holidays.
+- [Call Center Planning](https://hhyurdagul.com/projects/call-center-planning/): hourly call and handling-time forecasts turned into agent counts with Erlang C for ikas; handling-time error 29–49% below copying last week; in production since January 2026. Role: freelance ML consultant.
+
+## Optional
+
+- [Writing](https://hhyurdagul.com/writing/)

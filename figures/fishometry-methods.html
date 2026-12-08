@@ -1,0 +1,56 @@
+<div>
+<style>
+#fig-fishometry-methods .bars > li:last-child .bar-label { color: var(--text); font-weight: 600; }
+#fig-fishometry-methods .bars > li:last-child .bar-label small { font-weight: 400; }
+#fig-fishometry-methods .bar-track > i { height: 0.875rem; }
+#fig-fishometry-methods .note { margin-top: 1rem; color: var(--text-2); font-size: 0.8125rem; }
+#fig-fishometry-methods .note b { font: 600 0.8125rem var(--font-mono); color: var(--text); }
+</style>
+<p class="fig-title">The more of the photo a model uses, the lower its error</p>
+<p class="fig-sub">Every model gets the species from the catch record. Switch to within-species R² to see how much of the size variation inside a species each one explains.</p>
+<div class="fig-body">
+<ul class="bars" style="--max:10" aria-describedby="fig-fishometry-methods-mark">
+<li><span class="bar-label">Species mean<small>baseline: no image</small></span><span class="bar-track"><i style="--v:8.76;--c:var(--c-2)"></i><span class="bar-mark" style="--at:8.76;--c:var(--c-2)"></span></span><span class="bar-value" data-mae="8.76 cm" data-r2="−0.06">8.76 cm</span></li>
+<li><span class="bar-label">Box coordinates<small>XGBoost on detector boxes</small></span><span class="bar-track"><i style="--v:8.23;--c:var(--c-2)"></i><span class="bar-mark" style="--at:8.76;--c:var(--c-2)"></span></span><span class="bar-value" data-mae="8.23 cm" data-r2="not reported">8.23 cm</span></li>
+<li><span class="bar-label">Measurements<small>XGBoost, validation-selected</small></span><span class="bar-track"><i style="--v:7.60;--c:var(--c-2)"></i><span class="bar-mark" style="--at:8.76;--c:var(--c-2)"></span></span><span class="bar-value" data-mae="7.60 cm" data-r2="0.15">7.60 cm</span></li>
+<li><span class="bar-label">EfficientNet-B3<small>image embeddings + ridge</small></span><span class="bar-track"><i style="--v:6.94;--c:var(--c-2)"></i><span class="bar-mark" style="--at:8.76;--c:var(--c-2)"></span></span><span class="bar-value" data-mae="6.94 cm" data-r2="0.29">6.94 cm</span></li>
+<li><span class="bar-label">DINOv2 multi-view<small>+ shape and context, ridge</small></span><span class="bar-track"><i style="--v:5.53"></i><span class="bar-mark" style="--at:8.76;--c:var(--c-2)"></span></span><span class="bar-value" data-mae="5.53 cm" data-r2="0.56">5.53 cm</span></li>
+</ul>
+<p class="note" id="fig-fishometry-methods-mark" data-mae="Lower is better. Dashed line: the species-mean baseline, 8.76 cm. The selected DINOv2 pipeline is &lt;b&gt;3.23 cm&lt;/b&gt; (36.9%) lower on the same 348 photos; paired 95% interval 2.62–3.86 cm." data-r2="Higher is better. Dashed line: R² = 0, no better than the species mean. The baseline scores −0.06; the selected DINOv2 pipeline explains &lt;b&gt;0.56&lt;/b&gt; of the length variance within a species.">Lower is better. Dashed line: the species-mean baseline, 8.76 cm. The selected DINOv2 pipeline is <b>3.23 cm</b> (36.9%) lower on the same 348 photos; paired 95% interval 2.62–3.86 cm.</p>
+<div class="fig-controls">
+<span id="fig-fishometry-methods-label">Show</span>
+<div class="seg" role="group" aria-labelledby="fig-fishometry-methods-label">
+<button type="button" aria-pressed="true" data-view="mae">Error (MAE, cm)</button>
+<button type="button" aria-pressed="false" data-view="r2">Within-species R²</button>
+</div>
+</div>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const list = root.querySelector('.bars');
+  const note = root.querySelector('.note');
+  const buttons = root.querySelectorAll('.seg button');
+  const mae = [8.76, 8.23, 7.60, 6.94, 5.53];
+  const r2 = [-0.06, null, 0.15, 0.29, 0.56];
+  const rows = list.querySelectorAll('li');
+  function show(view) {
+    const isMae = view === 'mae';
+    list.style.setProperty('--max', isMae ? 10 : 1);
+    rows.forEach((li, k) => {
+      const v = isMae ? mae[k] : r2[k];
+      const bar = li.querySelector('i');
+      bar.style.setProperty('--v', v === null ? 0 : Math.max(v, 0));
+      bar.style.opacity = v === null ? 0 : '';
+      li.querySelector('.bar-mark').style.setProperty('--at', isMae ? 8.76 : 0);
+      const value = li.querySelector('.bar-value');
+      value.textContent = value.dataset[view];
+      value.style.color = v === null ? 'var(--muted)' : '';
+    });
+    note.innerHTML = note.dataset[view];
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+})();
+</script>
+</div>

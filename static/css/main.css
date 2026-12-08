@@ -106,6 +106,20 @@
   --accent: light-dark(#94461C, #E8955E);
   --selection: color-mix(in srgb, var(--bg), var(--accent) 25%);
 
+  /* Figure series: accent first, then a neutral baseline, then good, bad and
+     a fifth hue, each tuned for both schemes. */
+  --c-1: var(--accent);
+  --c-2: light-dark(#6B6259, #A89C90);
+  --c-3: light-dark(#2F7552, #72C49A);
+  --c-4: light-dark(#A63D33, #EC8579);
+  --c-5: light-dark(#5B57A6, #A9A4EE);
+
+  /* Panels (figures, result tiles, pipeline steps) sit clearly off the page:
+     lighter than the paper by day, lifted off the ember by night. */
+  --panel: light-dark(#FFFCF8, #2A2421);
+  --panel-shadow: 0 1px 2px light-dark(rgb(58 48 42 / 0.08), rgb(0 0 0 / 0.4)), 0 6px 20px -12px light-dark(rgb(58 48 42 / 0.25), rgb(0 0 0 / 0.6));
+  --inset: color-mix(in srgb, var(--panel), var(--text) 6%);
+
   --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -381,6 +395,47 @@ body[data-section="home"] {
   text-wrap: pretty;
 }
 
+/* Project pages: three headline results under the lede. */
+.glance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+
+  & > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: var(--panel-shadow);
+  }
+
+  & dd {
+    margin: 0;
+    color: var(--text);
+    font: 500 1.375rem/1.15 var(--font-serif);
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  & dt {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+}
+
+.glance-meta {
+  margin-top: 1rem;
+  color: var(--muted);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+}
+
 /* Muted running text whose links carry the weight. */
 :is(.sheet-text, .sheet-lede) {
   & a {
@@ -519,8 +574,8 @@ body[data-section="home"] {
 
 /* ---------------------------------------------------------------- projects */
 
-/* The image fills the card. The 5:3 frame crops the 2:1 demo captures to
-   their middle, dropping the page margins around the demo. */
+/* The cover fills the card. The 5:3 frame crops the 4:3 covers from the top,
+   where each keeps its headline and motif. */
 .card {
   display: grid;
   align-content: start;
@@ -739,17 +794,281 @@ body[data-section="home"] {
     border-radius: var(--radius);
   }
 
-  /* Demos get a little more room than prose: they overhang the column by
-     2rem a side. 100vw counts the scrollbar, hence the extra margin. */
-  & .demo {
-    --demo-width: min(44rem, 100vw - 3rem);
-    width: var(--demo-width);
-    margin-inline: calc((100% - var(--demo-width)) / 2);
+  /* Inline figures (figures/*.html via the `fig` shortcode): one question
+     each, drawn in the site's tokens so they follow light and dark. They
+     overhang the column by 2rem a side; 100vw counts the scrollbar. */
+  & .fig {
+    --fig-width: min(44rem, 100vw - 3rem);
+    width: var(--fig-width);
+    margin-inline: calc((100% - var(--fig-width)) / 2);
     margin-block: 2.5rem;
+
+    & > :not(figcaption) {
+      padding: 1.25rem 1.375rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--panel-shadow);
+      color: var(--text);
+      font: 400 0.875rem/1.5 var(--font-sans);
+    }
+
+    & :is(ul, ol) {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & li + li {
+      margin-top: 0;
+    }
+
+    /* Title and the one sentence that says what to try or look for. */
+    & .fig-title {
+      color: var(--text);
+      font: 600 0.9375rem/1.4 var(--font-sans);
+    }
+
+    & .fig-sub {
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    & .fig-body {
+      margin-top: 1.125rem;
+    }
+
+    /* Horizontal bars: <ul class="bars"> of <li> with .bar-label, .bar-track
+       holding one <i style="--v: …"> per series, and .bar-value. Set --max on
+       the list; --c picks a series colour; a .bar-mark at --at draws a line. */
+    & .bars {
+      display: grid;
+      grid-template-columns: minmax(5rem, auto) 1fr auto;
+      gap: 0.625rem 0.875rem;
+      align-items: center;
+
+      & > li {
+        display: contents;
+      }
+    }
+
+    /* A label may carry a bold name and a small mono detail line. */
+    & .bar-label {
+      color: var(--text-2);
+      font-size: 0.8125rem;
+
+      & b {
+        display: block;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      & small {
+        display: block;
+        color: var(--muted);
+        font: 400 0.6875rem/1.35 var(--font-mono);
+      }
+    }
+
+    /* Narrow screens: the label takes its own row, the bar and value follow. */
+    @media (max-width: 36rem) {
+      & .bars {
+        grid-template-columns: 1fr auto;
+        row-gap: 0.25rem;
+      }
+
+      & .bar-label {
+        grid-column: 1 / -1;
+        margin-top: 0.5rem;
+      }
+    }
+
+    & .bar-track {
+      position: relative;
+      display: grid;
+      gap: 3px;
+      padding-block: 2px;
+
+      & > i {
+        display: block;
+        width: calc(min(var(--v), var(--max, 100)) / var(--max, 100) * 100%);
+        min-width: 2px;
+        height: 0.625rem;
+        border-radius: 0 0.3rem 0.3rem 0;
+        background: var(--c, var(--c-1));
+        transition: width 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+    }
+
+    & .bar-mark {
+      position: absolute;
+      top: -0.25rem;
+      bottom: -0.25rem;
+      left: calc(var(--at) / var(--max, 100) * 100%);
+      width: 0;
+      border-left: 1.5px dashed var(--c, var(--text));
+    }
+
+    & .bar-value {
+      color: var(--text);
+      font: 500 0.75rem/1.4 var(--font-mono);
+      text-align: right;
+      white-space: nowrap;
+
+      & small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+      }
+    }
+
+    & .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+
+      & > * {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      & > *::before {
+        content: "";
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 0.15rem;
+        background: var(--c, var(--c-1));
+      }
+    }
+
+    /* Big numbers that a control updates. */
+    & .readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: 0.75rem;
+
+      & > * {
+        display: grid;
+        gap: 0.125rem;
+        padding: 0.625rem 0.75rem;
+        border-left: 3px solid var(--c, var(--border-strong));
+        background: var(--inset);
+        border-radius: 0 0.375rem 0.375rem 0;
+      }
+
+      & b {
+        color: var(--text);
+        font: 500 1.25rem/1.2 var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      & span {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+    }
+
+    /* One control per figure: a segmented choice or a range input. */
+    & .fig-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      margin-top: 1rem;
+      color: var(--text-2);
+      font-size: 0.8125rem;
+    }
+
+    & .seg {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+
+      & button {
+        padding: 0.25rem 0.75rem;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: var(--text-2);
+        font: 500 0.8125rem/1.4 var(--font-sans);
+        cursor: pointer;
+      }
+
+      & button[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--bg);
+      }
+    }
+
+    & input[type="range"] {
+      flex: 1 1 12rem;
+      accent-color: var(--accent);
+    }
+
+    /* Charts drawn as inline SVG with a viewBox; colours come from classes. */
+    & svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    & .axis {
+      stroke: var(--border-strong);
+    }
+
+    & .grid {
+      stroke: var(--border);
+      stroke-dasharray: 2 4;
+    }
+
+    & .tick {
+      fill: var(--muted);
+      font: 400 11px var(--font-mono);
+    }
+
+    & .line {
+      fill: none;
+      stroke: var(--c, var(--c-1));
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    & .area {
+      fill: var(--c, var(--c-1));
+      fill-opacity: 0.12;
+    }
+
+    & .gate {
+      stroke: var(--c, var(--c-4));
+      stroke-dasharray: 4 4;
+    }
+
+    /* Text samples, e.g. a ticket before and after masking. */
+    & .sample {
+      padding: 0.75rem 0.875rem;
+      border-radius: 0.375rem;
+      background: var(--inset);
+      font: 400 0.8125rem/1.7 var(--font-mono);
+      white-space: pre-wrap;
+    }
+
+    & .hl {
+      padding: 0 0.2em;
+      border-radius: 0.2rem;
+      background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent);
+    }
   }
 
   /* System pipeline: steps flow downward, then sideways once the page is wide
-     enough. Widened past the column like demos. */
+     enough. Widened past the column like figures. */
   & .pipeline {
     --pipeline-width: min(52rem, 100vw - 3rem);
     width: var(--pipeline-width);
@@ -794,15 +1113,9 @@ body[data-section="home"] {
       padding: 0.75rem 0.875rem;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: var(--panel);
       font-size: 0.8125rem;
       line-height: 1.45;
-    }
-
-    /* The fallback outcome is drawn lighter than the main path. */
-    & .pipeline-branch > .pipeline-step:last-child {
-      border-style: dashed;
-      background: none;
     }
 
     & .pipeline-label {
@@ -1038,6 +1351,72 @@ body[data-section="home"] {
 
   & > * + * {
     margin-top: 1rem;
+  }
+}
+
+/* Project pages: the short case study is visible; the full write-up (data,
+   method, evaluation, every table) folds below it. Plain <details> in the
+   Markdown, so figures and shortcodes inside it still render, and agents
+   reading the HTML get everything. */
+.prose .writeup {
+  margin-top: 3rem;
+
+  /* Title over a one-line subtitle; the +/− sits in its own column. */
+  & > summary {
+    position: relative;
+    display: block;
+    padding: 0.875rem 3rem 0.875rem 1.125rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: var(--panel-shadow);
+    color: var(--text);
+    font: 500 0.9375rem/1.45 var(--font-sans);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 400;
+    }
+
+    &::after {
+      content: "+";
+      content: "+" / "";
+      position: absolute;
+      top: 50%;
+      right: 1.125rem;
+      translate: 0 -50%;
+      color: var(--accent);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  &[open] > summary::after {
+    content: "−";
+    content: "−" / "";
+  }
+
+  & > * + * {
+    margin-top: 1.25rem;
+  }
+
+  /* App screenshots and exported charts are light; take the glare off at night. */
+  @media (prefers-color-scheme: dark) {
+    & img {
+      filter: brightness(0.82) contrast(1.05);
+    }
   }
 }
 

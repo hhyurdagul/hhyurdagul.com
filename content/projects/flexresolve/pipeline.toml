@@ -1,0 +1,31 @@
+# Steps of the FlexResolve pipeline, rendered by the `pipeline` shortcode.
+# A step with `branch` splits into parallel outcomes.
+caption = "Routing and search take under a second on CPU. A new model ships only if it beats the current one on last month's rejected drafts."
+
+[[steps]]
+name = "Ticket arrives"
+tool = "Webhook from the support desk"
+stat = "Error codes and module names kept intact"
+
+[[steps]]
+name = "Route"
+tool = "Intent, ownership metadata, EmbeddingGemma classifiers"
+stat = "Re-routing 24% → 7%"
+
+[[steps]]
+  [[steps.branch]]
+  label = "Usage or configuration"
+  name = "Answer from verified cases"
+  tool = "Hybrid search, Gemma 3 12B on vLLM, on-premises"
+  stat = "Above 0.85 closes · 0.60–0.85 cited draft · below: briefing"
+
+  [[steps.branch]]
+  label = "Bug or UI change"
+  name = "Coding agent"
+  tool = "Claude, GPT or Gemini in a Docker sandbox"
+  stat = "PII masked locally · lint and tests each iteration"
+
+[[steps]]
+name = "Human review"
+tool = "Experts edit drafts; engineers approve, revise or reject pull requests in Teams"
+stat = "73% of drafts sent with light or no edits"

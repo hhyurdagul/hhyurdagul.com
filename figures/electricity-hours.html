@@ -1,0 +1,52 @@
+<div>
+<style>
+#fig-electricity-hours .bars > .hd { display: block; grid-column: 1 / -1; color: var(--muted); font: 400 0.6875rem/1.4 var(--font-mono); text-align: right; }
+#fig-electricity-hours .bars > .split::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--border); }
+</style>
+<p class="fig-title">TimesFM wins the ordinary hours and loses the holidays, and the holidays decide the total.</p>
+<p class="fig-sub">24-hour MAPE, lower is better. Switch the holiday calendar: the numbers move, the ranking does not.</p>
+<div class="fig-body">
+<ul class="bars" style="--max:14">
+<li class="hd">TimesFM · plan</li>
+<li><span class="bar-label"><b>All hours</b><small>1,824 h</small></span><span class="bar-track"><i style="--v:3.47"></i><i style="--v:3.13;--c:var(--c-2)"></i></span><span class="bar-value">3.47 · 3.13%<small>plan by 0.34 pp</small></span></li>
+<li data-row="ord"><span class="bar-label"><b>Ordinary hours</b><small data-k="h">1,632 h</small></span><span class="bar-track"><i data-k="t" style="--v:2.39"></i><i data-k="p" style="--v:2.92;--c:var(--c-2)"></i></span><span class="bar-value"><span data-k="v">2.39 · 2.92%</span><small data-k="g">TimesFM by 0.53 pp</small></span></li>
+<li data-row="hol"><span class="bar-label"><b>Holiday hours</b><small data-k="h">192 h</small></span><span class="bar-track"><i data-k="t" style="--v:12.67"></i><i data-k="p" style="--v:4.89;--c:var(--c-2)"></i></span><span class="bar-value"><span data-k="v">12.67 · 4.89%</span><small data-k="g">plan by 7.78 pp</small></span></li>
+<li class="split"><span class="bar-label"><b>Same hour yesterday</b><small>best naive · 1,824 h</small></span><span class="bar-track"><i style="--v:5.72;--c:var(--c-5)"></i></span><span class="bar-value">5.72%<small>all hours</small></span></li>
+</ul>
+<div class="legend"><span style="--c:var(--c-1)">TimesFM 2.5, zero-shot</span><span style="--c:var(--c-2)">EPİAŞ plan (TEİAŞ, day-ahead)</span><span style="--c:var(--c-5)">naive baseline</span></div>
+<div class="fig-controls">
+<span id="fig-electricity-hours-mask">Holiday calendar</span>
+<div class="seg" role="group" aria-labelledby="fig-electricity-hours-mask">
+<button type="button" aria-pressed="true" data-mask="repo">Repo mask · 192 h</button>
+<button type="button" aria-pressed="false" data-mask="stat">Statutory · 179 h</button>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  const root = document.currentScript.closest('.fig');
+  const masks = {
+    repo: { ord: [1632, 2.39, 2.92], hol: [192, 12.67, 4.89] },
+    stat: { ord: [1645, 2.57, 3.05], hol: [179, 11.79, 3.91] }
+  };
+  const fmt = (n) => n.toFixed(2);
+  function show(name) {
+    for (const [row, [hours, t, p]] of Object.entries(masks[name])) {
+      const li = root.querySelector('[data-row="' + row + '"]');
+      const gap = Math.abs(t - p).toFixed(2);
+      li.querySelector('[data-k="h"]').textContent = hours.toLocaleString('en-US') + ' h';
+      li.querySelector('[data-k="t"]').style.setProperty('--v', t);
+      li.querySelector('[data-k="p"]').style.setProperty('--v', p);
+      li.querySelector('[data-k="v"]').textContent = fmt(t) + ' · ' + fmt(p) + '%';
+      li.querySelector('[data-k="g"]').textContent = (t < p ? 'TimesFM' : 'plan') + ' by ' + gap + ' pp';
+    }
+    for (const b of root.querySelectorAll('[data-mask]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.mask === name));
+    }
+  }
+  for (const b of root.querySelectorAll('[data-mask]')) {
+    b.addEventListener('click', () => show(b.dataset.mask));
+  }
+})();
+</script>
+</div>

@@ -1,66 +1,99 @@
 +++
 title = "Call Center Planning — From Forecasts to Staffing"
-description = "Call-volume and handling-time forecasting with CatBoost, joined with Erlang C queue modeling to determine hourly call-center agent capacity."
+description = "Hourly call and handling-time forecasts turned into agent counts with Erlang C for ikas; handling-time error is 29–49% below copying last week."
 date = 2026-10-15
-updated = 2026-10-31
-weight = 6
+updated = 2026-12-08
+weight = 7
 
 [extra]
 short_title = "Call Center Planning"
 card_description = "Call-volume and handling-time forecasts turned into hourly agent counts with Erlang C."
 status = "Deployed"
 role = "Freelance ML Consultant"
-showcase = true
+showcase = false
 stack = ["Python", "FastAPI", "CatBoost", "TensorFlow", "Polars", "Pydantic", "Tkinter", "Streamlit"]
-screenshot = "images/projects/call-center-planning-demo.png"
-screenshot_alt = "The Call Center Planning walkthrough: a planner sets agents for one hour against an 85%-in-15-seconds target, with Erlang C service level, speed of answer and utilization computed live."
+metrics = [
+  { value = "29–49%", label = "lower handling-time MAE than copying last week" },
+  { value = "41%", label = "lower August call-volume MAE; April tied" },
+  { value = "Since Jan 2026", label = "in production at ikas, APIs and apps" },
+]
+screenshot = "images/projects/call-center-planning-card.png"
+screenshot_alt = "Call Center Planning cover: 29–49% lower handling-time error than copying last week, with a queue of callers flowing to agents."
 +++
+
+Call Center Planning forecasts hourly calls and handling time for the
+call-center team at [ikas](https://ikas.com/), a Turkish e-commerce platform,
+and turns them into the agents each weekday hour needs. As a freelance ML
+consultant I built it end to end on ikas's data; it has been in production
+since January 2026.
+
+## What I did
+
+- Built two CatBoost models, one for calls per hour and one for average
+  handling time, trained on three years of call-center history.
+- Wrote an Erlang C engine that adds agents until the modeled share answered
+  within 15 s reaches the target (default 85%).
+- Sized telephone lines separately with Erlang B, so fewer than 1 in 1,000
+  calls find every line busy.
+- Shipped a FastAPI service that returns each hour's forecast with agents,
+  lines and service level, plus Tkinter and Streamlit apps for ikas's team.
+- Delivered weekly revenue and three product-line demand forecasts from
+  TensorFlow SimpleRNN models in a second FastAPI service.
+
+{{ fig(name="call-center-planning-erlang", caption="Modeled, for one busy hour. The engine staffs 8 agents; a forecast 6 calls short would staff 7, leaving 80% answered within 15 s.") }}
+
+## Results and limits
+
+- Handling-time MAE was 29–49% below copying last week; call-volume MAE was
+  41% lower in August and level in April (−4%).
+- The caveat: these are forecast errors on two held-out weeks; service levels
+  are modeled, and no observed service level or savings is claimed.
+- Agent counts are net simultaneous capacity, not a roster: no shrinkage or
+  breaks, and forecasts enter staffing with no uncertainty buffer.
+
+{{ fig(name="call-center-planning-error", caption="MAE over the 45 weekday hours (09:00–17:00) of each held-out week, scored from the saved model bundles.") }}
+
+<details class="writeup">
+<summary>Full write-up<small>Models, the full error table, Erlang C staffing, interfaces and every limit</small></summary>
+
+## Why staffing, not just forecasts
 
 A call-volume forecast does not tell a manager how many agents need to be
 available. Handling time matters too, as does the share of callers who should
-reach an agent within a target waiting time.
+reach an agent within a target waiting time. ikas had no forecasting model
+before and needed hourly agent requirements, not just call forecasts.
 
-[ikas](https://ikas.com/), a Turkish e-commerce platform, needed hourly agent
-requirements, not just call forecasts. As a freelance consultant I built Call
-Center Planning end to end: the forecasting models, Erlang C planning engine,
-APIs, and Tkinter and Streamlit apps; ikas supplied the call-center data.
-**On two held-out weeks, the handling-time model cut MAE 29–49% against copying
-last week.** The engagement (September 2024–December 2025) also covered demand
-and revenue forecasting. Everything it delivered has been in production since
-January 2026.
-
-{{ demo(name="call-center-planning") }}
+The engagement ran from September 2024 to December 2025 and also covered
+demand and revenue forecasting. I was the only engineer: forecasting models,
+Erlang C planning engine, APIs, and the Tkinter and Streamlit apps; ikas
+supplied the call-center data. Everything it delivered has been in production
+since January 2026.
 
 ## From two forecasts to one planning table
 
 The call-center service loads a dated pair of CatBoost models: one predicts
 calls arriving per hour, the other the average handling time (AHT) of answered
-calls. Both use calendar features; the AHT model also feeds its own predictions
-back as one-week seasonal lags. The schedule covers weekdays, 09:00 through
-17:00.
+calls. The schedule covers weekdays, 09:00 through 17:00.
 
-For each hour, the service returns the forecast call count and handling time
-alongside the required agents, telephone lines, modeled service level,
-utilization, and average speed of answer. The forecast and its operational
-meaning stay in the same row.
-
-{% notes(title="Model details") %}
 The call-count model uses calendar features only: hour, weekday, day, month,
 season, and year. The AHT model adds one-week seasonal lags, with its own
 predictions fed back recursively for hours not yet observed; its bundle stores
 the last observed values for those lags. The two forecasts are joined on
 timestamp; only matching hours go into the staffing calculation.
-{% end %}
+
+For each hour, the service returns the forecast call count and handling time
+alongside the required agents, telephone lines, modeled service level,
+utilization, and average speed of answer, so the forecast and its operational
+meaning stay in the same row.
 
 ## Forecast evaluation
 
 Each test week (Monday–Friday, 09:00–17:00 inclusive, 45 hours) is forecast in
 one run from Monday 09:00 by the model set dated that Monday. That set was
 trained on three years of call-center history, from 2022 to the previous
-Friday (April 11 and August 15). No test-week actuals are fed back. ikas had
-no forecasting model before, so the baseline copies the same hour last week.
-CatBoost beats it widely on handling time and August volume, and ties on April
-volume (−4%).
+Friday (April 11 and August 15, 2025). No test-week actuals are fed back, and
+neither week was used for model selection or tuning. With no earlier model at
+ikas, the baseline copies the same hour last week.
 
 | Test week | Target | CatBoost MAE | Last-week baseline MAE | MAE change | MAPE: CatBoost / baseline |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -70,11 +103,11 @@ volume (−4%).
 | Aug 18–22, 2025 | Handling time (AHT) | **53.7 s** | 76.2 s | **−29.5%** | 12.6% / 18.9% |
 
 MAE and MAPE average absolute and absolute percentage errors over the same 45
-hours per week. Neither target has zeros in either test week. On daily totals,
-call-count MAPE is 2–3%; on daily average handling time, AHT MAPE is 9%.
-Neither week was used for model selection or tuning. These are two short
-weeks, scored from the saved model bundles, not a continuous production
-backtest.
+hours per week; neither target has zeros in either test week. CatBoost wins
+widely on handling time and August volume and ties on April volume. On daily
+totals, call-count MAPE is 2–3%; on daily average handling time, AHT MAPE is
+9%. These are two short weeks scored from the saved model bundles, not a
+continuous production backtest.
 
 ## Staffing against a service-level target
 
@@ -93,6 +126,13 @@ configurable. These are calculation settings, not a measured service-level
 result. A separate threshold (default 30 s) yields the modeled share of callers
 waiting longer than that, which the API labels abandonment; it does not set the
 staffing target or impose a hard maximum on waiting.
+
+The figure above runs the engine's Erlang C for one busy hour: 39 calls at
+414 s handling time (4.49 erlangs), typical of 12:00–16:00 in the April test
+week. The engine staffs 8 agents, with 91% answered within 15 s. A forecast 6
+calls short, about one hourly MAE, staffs 7, and the real calls then get 80%
+answered within 15 s against the 85% target. That is an illustration, not an
+observed incident.
 
 Telephone lines carry calls in talk and in queue; Erlang B sizes them so fewer
 than 1 in 1,000 calls find every line busy. The library also includes extended
@@ -115,14 +155,11 @@ A second FastAPI service serves weekly revenue forecasts and product-demand
 forecasts for three product lines, from TensorFlow SimpleRNN models run
 recursively.
 
-## Delivered scope and limits
+## Limits
 
-The work turned a predicted workload into an explicit staffing requirement
-under chosen service-level settings. The output is net simultaneous capacity,
-not a shift roster, and point forecasts pass into staffing with no uncertainty
-buffer.
+The output is net simultaneous capacity, not a shift roster, and point
+forecasts pass into staffing with no uncertainty buffer.
 
-{% notes(title="What the staffing model does not cover") %}
 - No shrinkage or occupancy cap, and no scheduling of breaks, leave, or
   skill-based routing.
 - Erlang C assumes a stable queue with independent arrivals and a simplified
@@ -134,18 +171,16 @@ buffer.
   last saved hour reuse that lag history without re-forecasting the skipped
   hours.
 - Client records, model artifacts, and operational data are not published.
-{% end %}
 
 ## What I took from it
 
 - **Forecast error and queue performance are different problems.** Calls peak
-  from 12:00 to 16:00. At 39 calls an hour and a 414 s handling time, typical
-  of that window in the April test week, the engine staffs 8 agents. A
-  forecast 6 calls short, about one hourly MAE, staffs 7, and the real calls
-  then get 80% answered within 15 s against the 85% target. That is an
-  illustration, not an observed incident.
+  from 12:00 to 16:00, and there a forecast one MAE short drops the modeled
+  service level from 91% to 80% within 15 s, below the 85% target.
 - **Keep the claims separate.** Forecast error, modeled staffing, and observed
   service levels each need their own evidence; the first does not prove the
   other two.
 - **Copying last week is the bar.** It was close to CatBoost on April call
   volume, so a model has to earn its place target by target.
+
+</details>

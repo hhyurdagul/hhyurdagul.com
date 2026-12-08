@@ -1,0 +1,133 @@
+<div>
+<style>
+#fig-floodguard-events .fig-controls { margin: 0 0 1rem; }
+#fig-floodguard-events :is(.fig-controls, svg)[hidden] { display: none; }
+#fig-floodguard-events .obs { --c: var(--c-2); }
+#fig-floodguard-events .pt { fill: var(--bg); stroke: var(--c-2); stroke-width: 1.5; }
+#fig-floodguard-events .thr { fill: var(--c-4); }
+#fig-floodguard-events .note { fill: var(--text-2); }
+#fig-floodguard-events .legend .ring::before { border: 1.5px solid var(--c-2); border-radius: 50%; background: var(--bg); }
+#fig-floodguard-events .legend .dash::before { height: 0; border-top: 1.5px dashed var(--c-4); background: none; }
+#fig-floodguard-events .readout { margin-top: 1rem; }
+#fig-floodguard-events .seg button { white-space: nowrap; }
+@media (max-width: 40rem) {
+  #fig-floodguard-events .tick { font-size: 16px; }
+  #fig-floodguard-events .line { stroke-width: 3; }
+  #fig-floodguard-events .note { display: none; }
+}
+@media (max-width: 30rem) {
+  #fig-floodguard-events .tick { font-size: 22px; }
+  #fig-floodguard-events .line { stroke-width: 3.5; }
+}
+</style>
+<p class="fig-title">The production model on two selected floods: one peak caught, one missed fourfold</p>
+<p class="fig-sub">Switch events. Only the hours above the high-flow threshold (rings) count toward thresholded MAPE.</p>
+<div class="fig-body">
+<div class="fig-controls" hidden>
+<span id="fig-floodguard-events-label">Event</span>
+<div class="seg" role="group" aria-labelledby="fig-floodguard-events-label">
+<button type="button" aria-pressed="true" data-ev="d22">D22A114 · 2023</button>
+<button type="button" aria-pressed="false" data-ev="d08">D08A084 · 2021</button>
+</div>
+</div>
+<svg viewBox="0 0 640 250" role="img" data-ev="d22" aria-label="D22A114, 4 July 2023, hourly discharge in cubic metres per second. Observed flow rises from about 4 at noon to 21 at 14:00, 65 at 15:00 and a 72 peak at 16:00, then recedes to 35 by 23:00. The seq2seq forecast tracks baseflow, reaches only 27 at 15:00, then matches the 72 peak at 16:00 and the recession. Nine hours, 15:00 to 23:00, are above the high-flow threshold and scored.">
+<text class="tick" x="44" y="16">m³/s</text>
+<line class="axis" x1="40" x2="626" y1="212" y2="212"/>
+<text class="tick" x="32" y="216" text-anchor="end">0</text>
+<line class="grid" x1="40" x2="626" y1="166" y2="166"/>
+<text class="tick" x="32" y="170" text-anchor="end">20</text>
+<line class="grid" x1="40" x2="626" y1="120" y2="120"/>
+<text class="tick" x="32" y="124" text-anchor="end">40</text>
+<line class="grid" x1="40" x2="626" y1="74" y2="74"/>
+<text class="tick" x="32" y="78" text-anchor="end">60</text>
+<line class="grid" x1="40" x2="626" y1="28" y2="28"/>
+<text class="tick" x="32" y="32" text-anchor="end">80</text>
+<text class="tick" x="40" y="238" text-anchor="middle">00:00</text>
+<text class="tick" x="141.9" y="238" text-anchor="middle">04:00</text>
+<text class="tick" x="243.8" y="238" text-anchor="middle">08:00</text>
+<text class="tick" x="345.7" y="238" text-anchor="middle">12:00</text>
+<text class="tick" x="447.7" y="238" text-anchor="middle">16:00</text>
+<text class="tick" x="549.6" y="238" text-anchor="middle">20:00</text>
+<line class="gate" x1="40" x2="626" y1="154.5" y2="154.5"/>
+<text class="tick thr" x="44" y="159.5" dominant-baseline="hanging">threshold ≈25</text>
+<polyline class="line obs" points="40,209.7 65.5,209.5 91,202.8 116.4,197.7 141.9,197.1 167.4,198.2 192.9,199.8 218.3,200.5 243.8,200.5 269.3,201.4 294.8,202.1 320.3,202.1 345.7,202.1 371.2,195.4 396.7,163.2 422.2,63.7 447.7,45.7 473.1,52.2 498.6,60.2 524.1,71.7 549.6,92.4 575,110.1 600.5,122.3 626,132.6"/>
+<polyline class="line fc" points="40,209.7 65.5,209.7 91,209.2 116.4,202.8 141.9,197.3 167.4,197.7 192.9,199.8 218.3,201.4 243.8,201.9 269.3,201.7 294.8,202.3 320.3,202.1 345.7,202.3 371.2,201.4 396.7,192.2 422.2,149.2 447.7,45 473.1,53.3 498.6,61.3 524.1,80.9 549.6,93.5 575,113.6 600.5,122.3 626,138.4"/>
+<circle class="pt" cx="422.2" cy="63.7" r="3.5"/>
+<circle class="pt" cx="447.7" cy="45.7" r="3.5"/>
+<circle class="pt" cx="473.1" cy="52.2" r="3.5"/>
+<circle class="pt" cx="498.6" cy="60.2" r="3.5"/>
+<circle class="pt" cx="524.1" cy="71.7" r="3.5"/>
+<circle class="pt" cx="549.6" cy="92.4" r="3.5"/>
+<circle class="pt" cx="575" cy="110.1" r="3.5"/>
+<circle class="pt" cx="600.5" cy="122.3" r="3.5"/>
+<circle class="pt" cx="626" cy="132.6" r="3.5"/>
+<text class="tick note" x="400" y="78" text-anchor="end">forecast rises ≈1 h late:</text>
+<text class="tick note" x="400" y="94" text-anchor="end">15:00 · 27 vs 65 m³/s</text>
+</svg>
+<svg viewBox="0 0 640 250" role="img" data-ev="d08" aria-label="D08A084, 5 April 2021, hourly discharge in cubic metres per second. Observed flow stays under about 1 until 14:00, jumps to 3.5 at 15:00 and a peak near 20 at 16:00, then falls to about 2 by 23:00. The seq2seq forecast rises an hour late and peaks near 5 at 17:00, about a quarter of the observed peak. Nine hours, 15:00 to 23:00, are above the 1.12 threshold and scored." hidden>
+<text class="tick" x="44" y="16">m³/s</text>
+<line class="axis" x1="40" x2="626" y1="212" y2="212"/>
+<text class="tick" x="32" y="216" text-anchor="end">0</text>
+<line class="grid" x1="40" x2="626" y1="175.2" y2="175.2"/>
+<text class="tick" x="32" y="179.2" text-anchor="end">5</text>
+<line class="grid" x1="40" x2="626" y1="138.4" y2="138.4"/>
+<text class="tick" x="32" y="142.4" text-anchor="end">10</text>
+<line class="grid" x1="40" x2="626" y1="101.6" y2="101.6"/>
+<text class="tick" x="32" y="105.6" text-anchor="end">15</text>
+<line class="grid" x1="40" x2="626" y1="64.8" y2="64.8"/>
+<text class="tick" x="32" y="68.8" text-anchor="end">20</text>
+<line class="grid" x1="40" x2="626" y1="28" y2="28"/>
+<text class="tick" x="32" y="32" text-anchor="end">25</text>
+<text class="tick" x="40" y="238" text-anchor="middle">00:00</text>
+<text class="tick" x="141.9" y="238" text-anchor="middle">04:00</text>
+<text class="tick" x="243.8" y="238" text-anchor="middle">08:00</text>
+<text class="tick" x="345.7" y="238" text-anchor="middle">12:00</text>
+<text class="tick" x="447.7" y="238" text-anchor="middle">16:00</text>
+<text class="tick" x="549.6" y="238" text-anchor="middle">20:00</text>
+<line class="gate" x1="40" x2="626" y1="203.8" y2="203.8"/>
+<text class="tick thr" x="44" y="197.8">threshold 1.12</text>
+<polyline class="line obs" points="40,211.4 65.5,211.4 91,211.4 116.4,211.4 141.9,211.4 167.4,211.4 192.9,211.4 218.3,211.4 243.8,211.3 269.3,208.3 294.8,208.7 320.3,208.7 345.7,207.6 371.2,203.9 396.7,203.9 422.2,186.2 447.7,61.9 473.1,67 498.6,110.4 524.1,154.6 549.6,154.6 575,190.7 600.5,195.8 626,198.8"/>
+<polyline class="line fc" points="40,211.3 65.5,210.7 91,209.8 116.4,209.6 141.9,210.4 167.4,210.5 192.9,210.9 218.3,211 243.8,210.7 269.3,210.5 294.8,206.1 320.3,206.7 345.7,207.2 371.2,206.1 396.7,201.7 422.2,201.7 447.7,188.4 473.1,174.5 498.6,176.7 524.1,178.9 549.6,184 575,181.1 600.5,195.8 626,198"/>
+<circle class="pt" cx="422.2" cy="186.2" r="3.5"/>
+<circle class="pt" cx="447.7" cy="61.9" r="3.5"/>
+<circle class="pt" cx="473.1" cy="67" r="3.5"/>
+<circle class="pt" cx="498.6" cy="110.4" r="3.5"/>
+<circle class="pt" cx="524.1" cy="154.6" r="3.5"/>
+<circle class="pt" cx="549.6" cy="154.6" r="3.5"/>
+<circle class="pt" cx="575" cy="190.7" r="3.5"/>
+<circle class="pt" cx="600.5" cy="195.8" r="3.5"/>
+<circle class="pt" cx="626" cy="198.8" r="3.5"/>
+<text class="tick note" x="626" y="40" text-anchor="end">observed peak ≈20 at 16:00,</text>
+<text class="tick note" x="626" y="56" text-anchor="end">forecast ≈5 at 17:00</text>
+</svg>
+<div class="legend">
+<span style="--c:var(--c-2)">observed discharge</span>
+<span style="--c:var(--c-1)">seq2seq forecast, issued at 00:00</span>
+<span class="ring">scored hour</span>
+<span class="dash" data-thr>high-flow threshold (≈25 m³/s, level illustrative)</span>
+</div>
+<div class="readout">
+<div style="--c:var(--c-1)"><b data-k="mape">8.8%</b><span>thresholded MAPE, published</span></div>
+<div style="--c:var(--c-2)"><b data-k="peak">72 · 72</b><span>peak m³/s, observed · forecast</span></div>
+<div><b data-k="r2">0.90</b><span>R² over the event day</span></div>
+</div>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const data = {
+    d22: { mape: '8.8%', peak: '72 · 72', r2: '0.90', thr: 'high-flow threshold (≈25 m³/s, level illustrative)' },
+    d08: { mape: '47%', peak: '≈20 · ≈5', r2: '0.27', thr: 'high-flow threshold (1.12 m³/s)' },
+  };
+  const buttons = root.querySelectorAll('.seg button');
+  function show(k) {
+    root.querySelectorAll('svg[data-ev]').forEach((s) => s.toggleAttribute('hidden', s.dataset.ev !== k));
+    root.querySelectorAll('.readout b').forEach((b) => { b.textContent = data[k][b.dataset.k]; });
+    root.querySelector('[data-thr]').textContent = data[k].thr;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ev === k)));
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.ev)));
+  root.querySelector('.fig-controls').hidden = false;
+})();
+</script>
+</div>

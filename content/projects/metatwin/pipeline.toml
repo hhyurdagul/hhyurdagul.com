@@ -1,0 +1,36 @@
+# Steps of the MetaTwin pipeline, rendered by the `pipeline` shortcode.
+# A step with `branch` splits into parallel outcomes.
+caption = "Illustrative flow of the Samsun pilot. The city digital twin dashboard is in development."
+
+[[steps]]
+name = "Street capture"
+tool = "360° camera imagery and LiDAR scans"
+stat = "Mobile mapping across the city"
+
+[[steps]]
+name = "Prepare views"
+tool = "Panoramas cut into perspective views"
+stat = "Small, distant objects kept in reach"
+
+[[steps]]
+  [[steps.branch]]
+  label = "Roads"
+  name = "Damage, signs and markings"
+  tool = "YOLO detection and segmentation"
+  stat = "Cracks, potholes, wear · inventory"
+
+  [[steps.branch]]
+  label = "Facades"
+  name = "Shop and advertising signs"
+  tool = "YOLO, SAM, Turkish OCR, LiDAR"
+  stat = "Detected, measured and read"
+
+[[steps]]
+name = "Match to records"
+tool = "Geospatial matching to municipal registries"
+stat = "Unregistered signs and ads flagged"
+
+[[steps]]
+name = "City digital twin"
+tool = "Structured database and city map"
+stat = "Dashboard in development"

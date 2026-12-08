@@ -14,6 +14,27 @@
 {% endif %}
 {% endblock ogimage %}
 
+{#- Structured summary for crawlers and agents: the lede, role, status, stack and headline results. #}
+{% block head_extra %}
+{%- set_global results = [] -%}
+{%- for m in page.extra.metrics | default(value=[]) %}{% set_global results = results | concat(with=m.value ~ " " ~ m.label) %}{% endfor %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "name": {{ page.extra.short_title | default(value=page.title) | json_encode | safe }},
+  "headline": {{ page.title | json_encode | safe }},
+  "description": {{ page.description | json_encode | safe }},
+  "url": {{ page.permalink | json_encode | safe }},
+  {% if page.updated %}"dateModified": {{ page.updated | date(format="%Y-%m-%d") | json_encode | safe }},{% endif %}
+  "author": { "@type": "Person", "name": {{ config.extra.author | json_encode | safe }}, "url": {{ config.base_url | json_encode | safe }}{% if page.extra.role %}, "jobTitle": {{ page.extra.role | json_encode | safe }}{% endif %} },
+  {% if page.extra.stack %}"keywords": {{ page.extra.stack | join(sep=", ") | json_encode | safe }},{% endif %}
+  "abstract": {{ results | join(sep="; ") | json_encode | safe }},
+  "creativeWorkStatus": {{ page.extra.status | default(value="") | json_encode | safe }}
+}
+</script>
+{% endblock head_extra %}
+
 {% block page_footer %}
 <footer class="page-foot">
   <dl class="rows facts">

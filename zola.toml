@@ -25,6 +25,7 @@ description = "I'm Hasan Hüseyin Yurdagül, a senior machine learning engineer 
 
 [translations]
 role = "Senior ML Engineer · R&D Lead"
+focus = "LLM systems, retrieval and coding agents"
 bio_1 = "I'm Hasan. I lead AI R&D at Universal Software, where I build machine learning systems and work with a team of engineers."
-bio_2 = "I also consult on machine learning and recently completed my MSc in Computer Engineering. Lately, much of my work has been with language models and retrieval."
+bio_2 = "I also consult on machine learning and recently completed my MSc in Computer Engineering. Lately, much of my work has been with language models, retrieval and coding agents."
 

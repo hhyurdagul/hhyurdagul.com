@@ -1,0 +1,22 @@
+<div>
+<style>
+#fig-fishometry-devices .bar-value { display: grid; text-align: right; }
+#fig-fishometry-devices .bar-value span:last-child { color: var(--muted); }
+#fig-fishometry-devices .bars > li:last-child > * { padding-top: 0.625rem; border-top: 1px solid var(--border); }
+@media (max-width: 36rem) {
+  #fig-fishometry-devices .bars > li:last-child > .bar-label { margin-top: 0.75rem; }
+  #fig-fishometry-devices .bars > li:last-child > :not(.bar-label) { padding-top: 0; border-top: 0; }
+}
+</style>
+<p class="fig-title">Is the model just reading the tape measure?</p>
+<p class="fig-sub">If it were, photos with a measuring device would gain far more than photos without one. Compare the percentages.</p>
+<div class="fig-body">
+<ul class="bars" style="--max:10">
+<li><span class="bar-label">No device visible<small>n = 228 · 36.2% lower</small></span><span class="bar-track"><i style="--v:6.12"></i><i style="--v:9.59;--c:var(--c-2)"></i></span><span class="bar-value"><span>6.12 cm</span><span>9.59 cm</span></span></li>
+<li><span class="bar-label">Device visible<small>n = 120 · 38.8% lower</small></span><span class="bar-track"><i style="--v:4.40"></i><i style="--v:7.18;--c:var(--c-2)"></i></span><span class="bar-value"><span>4.40 cm</span><span>7.18 cm</span></span></li>
+<li><span class="bar-label">… of which a ruler<small>n = 36 · 45.7% lower</small></span><span class="bar-track"><i style="--v:3.69"></i><i style="--v:6.79;--c:var(--c-2)"></i></span><span class="bar-value"><span>3.69 cm</span><span>6.79 cm</span></span></li>
+<li><span class="bar-label">All scored photos<small>n = 348 · 36.9% lower</small></span><span class="bar-track"><i style="--v:5.53"></i><i style="--v:8.76;--c:var(--c-2)"></i></span><span class="bar-value"><span>5.53 cm</span><span>8.76 cm</span></span></li>
+</ul>
+<p class="legend"><span>DINOv2 pipeline MAE (top bar)</span><span style="--c:var(--c-2)">species-mean baseline MAE (bottom bar)</span></p>
+</div>
+</div>

@@ -1,8 +1,8 @@
 +++
 title = "FloodGuard — River and Flood Forecasting"
-description = "AI river-discharge forecasting for FloodGuard, Via-Su's flood early-warning platform, running in national, Istanbul and Kocaeli warning systems, with station-level backtests on high-flow hours against persistence."
+description = "River-discharge forecasts from my team run in three Turkish flood warning systems; in backtests a newer GRU beat persistence on high-flow hours at three of four GRU stations."
 date = 2026-09-07
-updated = 2026-10-31
+updated = 2026-12-08
 weight = 2
 
 [extra]
@@ -14,13 +14,55 @@ showcase = true
 repo_url = "https://github.com/hhyurdagul/Teus"
 product_url = "https://www.via-su.com/tr/floodguard/"
 stack = ["Python", "PyTorch", "NeuralForecast", "StatsForecast", "scikit-learn", "Polars", "FastAPI"]
-screenshot = "images/projects/floodguard-demo.png"
-screenshot_alt = "Illustrative FloodGuard walkthrough: observed discharge at D22A114 rising to 72 m³/s, the traced seq2seq forecast, and synthetic seasonal-naive and Ridge lines."
+metrics = [
+  { value = "3 systems", label = "flood warning systems running the AI forecasts" },
+  { value = "16 of 20", label = "flood events where seq2seq beat four neural baselines" },
+  { value = "27.6% vs 44.3%", label = "best station's high-flow MAPE vs persistence" },
+]
+screenshot = "images/projects/floodguard-card.png"
+screenshot_alt = "FloodGuard cover: three flood warning systems, with a flood wave crossing a high-flow line beside a river gauge."
 +++
 
-[FloodGuard](https://www.via-su.com/tr/floodguard/) is the flood forecasting
-and early-warning platform of Via-Su, a sister company of
-[Universal Software](https://uni-yaz.com). Its AI side forecasts hourly river
+[FloodGuard](https://www.via-su.com/tr/floodguard/) is Via-Su's flood
+forecasting and early-warning platform. Its AI forecasts of hourly river
+discharge run in three warning systems: Türkiye's national TATUS, İSKİ's İTEUS
+in Istanbul, and Kocaeli İSU. I lead the AI side end to end, with a team of
+five.
+
+## What I did
+
+- Shipped an attention seq2seq model that reads 168 hours of discharge and
+  rainfall and forecasts the next 24 or 72 hours, served through FastAPI.
+- Scored models with thresholded MAPE, only on hours above each station's P99
+  discharge, because full-series scores reward a model that misses every flood.
+- Compared the seq2seq with four neural baselines on 20 flood-event scores at
+  five stations; it won 16.
+- Built a global GRU for an eight-station, 1–12-hour campaign; it beat
+  persistence at three of four scored GRU stations (best: 27.6% vs 44.3%).
+- Made every completed run write predictions, metrics, plots, model and
+  manifest to a report, so weak baselines stay visible.
+
+{{ fig(name="floodguard-events", caption="The production attention seq2seq, issued at 00:00 for the next 24 hours with observed rainfall. Selected events, each the best of two or three variants.") }}
+
+## Results and limits
+
+- The 20 seq2seq event scores ranged from 8% to 87% thresholded MAPE, with a
+  median of 26%.
+- No newer candidate passes the promotion gate (under 10% on at least 24
+  high-flow hours), so the seq2seq stays in production.
+- Feeding a model the rainfall that actually fell helped every eligible station
+  but none went under 10%; the next gain needs forecast archives and upstream
+  gauges.
+- Main caveat: backtests used observed, not forecast, rainfall, and the
+  production seq2seq has no pooled high-flow score or persistence comparison.
+
+<details class="writeup">
+<summary>Full write-up<small>Context, data, both evaluation campaigns, every station score and caveat</small></summary>
+
+## Context
+
+FloodGuard belongs to Via-Su, a sister company of
+[Universal Software](https://www.uni-yaz.com). Its AI side forecasts hourly river
 discharge and evaluates models specifically on the rare high-flow events that
 average scores hide. The AI forecasts run in three warning systems:
 
@@ -36,17 +78,6 @@ the repository's name.
 I lead the AI side end to end: the forecasting design, data, models,
 evaluation, and serving. I lead five people: one ML engineer, two software
 engineers and two Via-Su hydrology engineers.
-
-The attention seq2seq models in production were tested on selected flood
-events at five stations with observed rainfall, scoring 8% to 87% thresholded
-MAPE (below). A newer campaign scores every top-1% high-flow hour against
-persistence: the station-selected GRU beats it at three of the four GRU
-stations with high-flow test hours (27.6% vs 44.3% high-flow MAPE at D13A074),
-but no station meets the campaign's accuracy gate yet.
-
-{{ demo(name="floodguard") }}
-
-{{ figure(src="assets/d22a114-flood-forecast.png", alt="Seq2seq forecast matching the size and hour of a 72 cubic meters per second peak at station D22A114, with its rise about an hour late", caption="Station D22A114, July 2023: an attention seq2seq forecast (orange), issued at the start of the day for the next 24 hours with that day's observed rainfall as input, against observed discharge (blue) as the river rose from about 5 to 72 m³/s in four hours. It matches the peak's size and hour but rises about an hour late; thresholded MAPE on this event is 8.8%. A selected event, not a campaign-wide score. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Debi* = discharge, *Değer* = value, *Tarih* = date.") }}
 
 ## The problem
 
@@ -68,60 +99,78 @@ Floods are rare and fast, which creates three traps:
 - Scores peak-event windows with expanding-window backtests, separately from
   ordinary flow.
 - Writes every completed, persisted run's predictions, metrics, plots, fitted
-  model, and manifest to an inspectable report.
+  model, and manifest to an inspectable report, so weak baselines stay as
+  visible as strong models.
 - Serves checkpoints that pass loading and input-contract checks through a
   FastAPI forecast service.
 
-Older event runs issued 24- and 72-hour forecasts with the attention seq2seq
-model: at origin t the model reads the previous 168 hours and predicts every
-hour from t + 1 to t + 24, or to t + 72. Rainfall over the forecast window was
-the observed record from meteorological stations, not a weather forecast.
+{{ figure(src="/images/projects/floodguard-running.png", alt="Run report for a Ridge baseline: run settings, a per-event metrics table, and RMSE and thresholded-MAPE charts", caption="A run report for a Ridge baseline: 168 hours of history, a 72-hour horizon, three event backtests.") }}
 
-The newer campaign scores **1–12-hour leads at eight stations** against
-persistence and seasonal-naive baselines on top-1% discharge hours. They are
-separate experiments, not one benchmark matrix.
+The results come from two separate experiments, not one benchmark matrix:
 
-{{ figure(src="/images/projects/floodguard-running.png", alt="Run report for a Ridge baseline: run settings, a per-event metrics table, and RMSE and thresholded-MAPE charts", caption="A run report for a Ridge baseline: 168 hours of history, a 72-hour horizon, three event backtests. Every completed, persisted run produces one, so weak baselines stay as visible as strong models.") }}
+- **Older event runs**, the model generation in production: at origin t the
+  attention seq2seq reads the previous 168 hours and predicts every hour from
+  t + 1 to t + 24, or to t + 72, on selected flood events at five stations.
+- **Newer campaign**: 1–12-hour leads at eight stations, against persistence
+  and seasonal-naive baselines, scored on hours above each station's P99
+  discharge.
 
-## Results and limits
+In both, rainfall over the forecast window was the observed record from
+meteorological stations, not a weather forecast.
 
-Selected events show both sides of the model. At D22A114 it matched the size
-and hour of a sharp peak. At D08A084, a small and flashy basin, it rose and
-peaked about an hour late and underestimated the peak fourfold:
+## Older event runs: the production model
 
-{{ figure(src="assets/d08a084-hard-event.png", alt="Forecast at station D08A084 rising and peaking about an hour late, near 5 cubic meters per second against an observed peak near 20", caption="Station D08A084, April 2021: the forecast rises and peaks about an hour late, at about 5 m³/s against an observed peak near 20 m³/s; thresholded MAPE on this event is 47%. Labels are Turkish: *Taşkın* = flood (peak hour), *Horizon 24* = the 24-hour output window, *Debi* = discharge, *Değer* = value, *Tarih* = date.") }}
+Selected events show both sides of the model (figure at the top of the page).
+At D22A114 it matched the size and hour of a sharp peak, though the rise came
+about an hour late. At D08A084, a small and flashy basin, it rose and peaked
+about an hour late and underestimated the peak fourfold.
 
-Before the newer campaign, the attention seq2seq models were tested on flood
-events at five stations, at 24- and 72-hour horizons. Thresholded MAPE over
-each event window ranged from 8% at D13A074 and 9% at D22A114 to 87%, also at
-D13A074 (72 hours), with a median of 26% across the 20 event scores. On the
-same events it beat four neural baselines (MIMO and autoregressive LSTM and
-MLP) on 16 of the 20; the MIMO baselines mostly scored 90–99%, close to
-predicting no flood. None of these runs included persistence. Each seq2seq
-score is the best of two or three model variants on that same event, so the
-scores are optimistic, and rainfall was observed, not forecast. The events were
-picked partly by an automatic P99 peak rule and partly by the hydrologists, so
-they are not exhaustive, and there is no pooled score for the checkpoints
-running in production; deciding what replaces them is what the newer campaign
-is for.
+The figure traces hourly discharge on each event day from the published
+figures in the Teus repository's `results/experiments.pdf`: one forecast per
+event, issued at the start of the day for the next 24 hours with that day's
+observed rainfall as input. The MAPEs are the published scores; re-scoring the
+traced lines gives 8.6% and 47.5%. D22A114's threshold is drawn at an
+illustrative ≈25 m³/s: any level from 21.2 to 34.5 m³/s selects the same nine
+hours. D08A084's 1.12 m³/s is inferred, because re-scoring at it reproduces
+the published score. These are selected events, not a campaign-wide score.
+
+Across both horizons (24 and 72 hours) and two events per station,
+thresholded MAPE over each event window ranged from 8% at D13A074 and 9% at
+D22A114 to 87%, also at D13A074 (72 hours), with a median of 26% across the 20
+event scores. On the same events the seq2seq beat four neural baselines (MIMO
+and autoregressive LSTM and MLP) on 16 of the 20; the MIMO baselines mostly
+scored 89–99%, close to predicting no flood.
+
+The caveats: none of these runs included persistence. Each seq2seq score is the
+best of two or three model variants on that same event, so the scores are
+optimistic. The events were picked partly by an automatic P99 peak rule and
+partly by the hydrologists, so they are not exhaustive, and there is no pooled
+score for the checkpoints running in production; deciding what replaces them
+is what the newer campaign is for.
+
+## Newer campaign: every station against persistence
 
 The newer campaign selects a model per station and scores it on the later test
 period, pooling high-flow MAPE over leads of 1–12 hours:
 
+{{ fig(name="floodguard-stations", caption="Final test period of the newer campaign. Bold marks the lower score at each station; hour counts are distinct target hours above the station's P99. The full table, with the seasonal-naive baseline, is below.") }}
+
+{% notes(title="All station scores, with seasonal-naive") %}
 | Station | Test hours above P99 | Selected model | Selected model MAPE | Persistence | Seasonal-naive |
 | :--- | ---: | :--- | ---: | ---: | ---: |
 | D13A074 | 117 | GRU | **27.6%** | 44.3% | 73.8% |
 | D22A114 | 91 | GRU | **37.1%** | 50.0% | 72.8% |
 | D08A084 | 77 | GRU | **68.6%** | 79.3% | 111.5% |
 | D08A115 | 13 | GRU | 68.8% | **64.4%** | 90.6% |
-| E13A031 | 136 | AutoARIMA | 100.0% | — | — |
-| D22A082 | 6 | Persistence | 74.7% | 74.7% | — |
+| E13A031 | 136 | AutoARIMA | 100.0% | **38.4%** | 96.8% |
+| D22A082 | 6 | Persistence | 74.7% | 74.7% | 80.1% |
 | D08A071 | 0 | GRU | — | — | — |
 | E13A035 | 0 | N-HiTS with future rain | — | — | — |
 
-— = not exported for this station, or no high-flow test hours to score.
+— = no high-flow test hours to score.
 Persistence repeats the last observed value; seasonal-naive repeats the same
 hour one day earlier (24-hour season).
+{% end %}
 
 No station passes the newer campaign's promotion gate: at least 24 high-flow
 hours, high-flow MAPE under 10%, and valid outputs. The GRU beats persistence
@@ -129,9 +178,9 @@ at three of the four GRU stations with high-flow test hours; D08A115's
 comparison rests on only 13 hours, below the gate's minimum. E13A031, the
 station with the most high-flow hours, has no useful model: its validation
 period had no high-flow hours, so its model was chosen on a different error
-measure, and it produces a flat forecast near zero. At D22A082, plain
-persistence was the best candidate, and two stations had no high-flow test
-hours at all.
+measure, and it produces a flat forecast near zero (plain persistence scores
+38.4% there). At D22A082, plain persistence was the best candidate, and two
+stations had no high-flow test hours at all.
 
 Two stations did pass on the validation period, scored from every hourly
 origin: D08A115 (GRU, 6.75%) and D22A082 (persistence, 6.77%). Neither held on
@@ -140,10 +189,11 @@ grow with lead: at D13A074 the GRU scores 6.9% one hour ahead and 39.7% twelve
 hours ahead; the gate pools all twelve.
 
 The limit looks like the inputs, not the models. A diagnostic model fed the
-rainfall that actually fell, up to each target hour, improved every station but
-brought none under 10% (best: D22A114 at 29.9%), and nineteen model families
-level off at similar scores. The next gain needs archived weather forecasts,
-upstream gauges and basin state such as soil moisture.
+rainfall that actually fell, up to each target hour, improved every eligible
+station (the four with at least 24 high-flow test hours) but brought none under
+10% (best: D22A114 at 29.9%), and nineteen model families level off at similar
+scores. The next gain needs archived weather forecasts, upstream gauges and
+basin state such as soil moisture.
 
 {% notes(title="How the stations were scored") %}
 The GRU is one encoder–decoder trained across all eight stations; it forecasts
@@ -158,8 +208,8 @@ contribute up to 12 scored pairs; the hour counts are distinct target hours.
 That final interval has since been reused for diagnostics, so treat these as
 historical scores, not a fresh holdout.
 
-The backtests feed in observed future rainfall rather than archived
-meteorological forecasts. They evaluate how models map rainfall to runoff when
+Because the backtests feed in observed future rainfall rather than archived
+meteorological forecasts, they evaluate how models map rainfall to runoff when
 precipitation is known, not end-to-end warning accuracy; production runs use
 numerical weather forecasts as the rainfall input.
 
@@ -174,7 +224,8 @@ hours, missed 50, and raised 8 false-alarm hours.
   looks excellent; the station table is what a warning system lives with.
 - **Persistence is the baseline to beat.** At short leads, repeating the last
   value is far stronger than repeating yesterday; it beat the GRU at one station
-  (on 13 hours) and was the best candidate at another.
+  (on 13 hours), beat the selected AutoARIMA model at another, and was the best
+  candidate at a third.
 - **Decide what exists at forecast time before scoring.** Observed rainfall
   answers a hydrological question; only issued forecasts answer the warning
   question.
@@ -183,3 +234,5 @@ hours, missed 50, and raised 8 false-alarm hours.
 - **Know when the data is the limit.** When known rainfall and nineteen model
   families stall at the same scores, the next gain is upstream gauges and
   forecast archives, not another architecture.
+
+</details>

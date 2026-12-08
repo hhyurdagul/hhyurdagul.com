@@ -1,0 +1,35 @@
+<div>
+<style>
+#fig-floodguard-stations .bar-label { max-width: 12rem; color: var(--text); font-weight: 600; }
+#fig-floodguard-stations .bar-value { color: var(--muted); }
+#fig-floodguard-stations .bar-value b { color: var(--text); font-weight: 700; }
+#fig-floodguard-stations .head .bar-track { height: 1rem; }
+#fig-floodguard-stations .gate-at { position: absolute; left: 10%; bottom: 0; translate: -50% 0; color: var(--c-4); font: 500 0.6875rem/1 var(--font-mono); white-space: nowrap; }
+#fig-floodguard-stations .head .bar-value { color: var(--muted); font: 400 0.6875rem/1.3 var(--font-sans); }
+#fig-floodguard-stations .legend .dash::before { height: 0; border-top: 1.5px dashed var(--c-4); background: none; }
+#fig-floodguard-stations .note { margin-top: 0.75rem; color: var(--text-2); font-size: 0.8125rem; }
+@media (max-width: 36rem) {
+  #fig-floodguard-stations .head .bar-label { display: none; }
+  #fig-floodguard-stations .gate-at { translate: 0 0; }
+}
+</style>
+<p class="fig-title">No station is near the 10% gate; the GRU beats persistence at three</p>
+<p class="fig-sub">High-flow MAPE on test hours above each station's P99, pooled over 1–12-hour leads; shorter is better. Compare each top bar with the one under it.</p>
+<div class="fig-body">
+<ul class="bars" style="--max:100" role="img" aria-label="Test-period high-flow MAPE, selected model vs persistence, with a 10% promotion gate: D13A074 GRU, 117 hours: 27.6% vs persistence 44.3%; D22A114 GRU, 91 hours: 37.1% vs persistence 50.0%; D08A084 GRU, 77 hours: 68.6% vs persistence 79.3%; D08A115 GRU, 13 hours: 68.8% vs persistence 64.4%; E13A031 AutoARIMA, 136 hours: 100.0% vs persistence 38.4%; D22A082, persistence selected, 6 hours: 74.7%. No station is under 10%.">
+<li class="head" aria-hidden="true"><span class="bar-label"></span><span class="bar-track"><span class="gate-at">10% gate</span></span><span class="bar-value">selected · persistence</span></li>
+<li><span class="bar-label">D13A074<small>GRU · 117 h</small></span><span class="bar-track"><i style="--v:27.6"></i><i style="--v:44.3;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value"><b>27.6%</b> · 44.3%</span></li>
+<li><span class="bar-label">D22A114<small>GRU · 91 h</small></span><span class="bar-track"><i style="--v:37.1"></i><i style="--v:50.0;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value"><b>37.1%</b> · 50.0%</span></li>
+<li><span class="bar-label">D08A084<small>GRU · 77 h</small></span><span class="bar-track"><i style="--v:68.6"></i><i style="--v:79.3;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value"><b>68.6%</b> · 79.3%</span></li>
+<li><span class="bar-label">D08A115<small>GRU · 13 h (gate needs 24)</small></span><span class="bar-track"><i style="--v:68.8"></i><i style="--v:64.4;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value">68.8% · <b>64.4%</b></span></li>
+<li><span class="bar-label">E13A031<small>AutoARIMA · 136 h · flat near zero</small></span><span class="bar-track"><i style="--v:100.0"></i><i style="--v:38.4;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value">100.0% · <b>38.4%</b></span></li>
+<li><span class="bar-label">D22A082<small>persistence · 6 h (gate needs 24)</small></span><span class="bar-track"><i style="--v:74.7"></i><i style="--v:74.7;--c:var(--c-2)"></i><span class="bar-mark" style="--at:10;--c:var(--c-4)"></span></span><span class="bar-value">74.7% · 74.7%</span></li>
+</ul>
+<p class="note">Not scored: D08A071 (GRU) and E13A035 (N-HiTS with future rain) had no test hours above P99.</p>
+<div class="legend">
+<span style="--c:var(--c-1)">selected model</span>
+<span style="--c:var(--c-2)">persistence (repeat the last value)</span>
+<span class="dash">promotion gate: under 10% on at least 24 hours</span>
+</div>
+</div>
+</div>

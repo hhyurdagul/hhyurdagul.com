@@ -18,7 +18,8 @@
 
       # Card renderers, run from the repository root:
       # `nix run .#og-cards` → the site's social-preview card (static/assets/og.jpg).
-      # `nix run .#mdsai-card` → the MdsAI project card (static/images/projects/mdsai-card.png).
+      # `nix run .#project-cards [-- slug ...]` → the project card covers
+      #   (static/images/projects/<slug>-card.png); all of them when no slug is given.
       apps = forAllSystems (pkgs:
         let
           renderer = name: script: {
@@ -27,13 +28,13 @@
               set -euo pipefail
               export PLAYWRIGHT_BROWSERS_PATH=${pkgs.playwright-driver.browsers}
               export PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true
-              exec ${pkgs.python3.withPackages (ps: [ ps.playwright ])}/bin/python3 ${script}
+              exec ${pkgs.python3.withPackages (ps: [ ps.playwright ])}/bin/python3 ${script} "$@"
             '');
           };
         in
         {
           og-cards = renderer "og-cards" "scripts/og-cards.py";
-          mdsai-card = renderer "mdsai-card" "scripts/mdsai-card.py";
+          project-cards = renderer "project-cards" "scripts/project-cards.py";
         });
     };
 }

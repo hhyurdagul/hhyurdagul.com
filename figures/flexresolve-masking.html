@@ -1,0 +1,68 @@
+<div>
+<style>
+  #fig-flexresolve-masking .tag {
+    color: var(--muted);
+    font: 500 0.6875rem/1.4 var(--font-sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  #fig-flexresolve-masking .sample { margin-top: 0.375rem; }
+  #fig-flexresolve-masking .hl { transition: background-color 200ms; }
+  #fig-flexresolve-masking .rules {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.375rem 0.875rem;
+    align-items: baseline;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+  }
+  #fig-flexresolve-masking .rules > li { display: contents; }
+  #fig-flexresolve-masking .rules code {
+    justify-self: start;
+    padding: 0 0.3em;
+    border-radius: 0.2rem;
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+    color: var(--text);
+    font: 500 0.75rem/1.6 var(--font-mono);
+  }
+  #fig-flexresolve-masking .rules span { color: var(--text-2); }
+  #fig-flexresolve-masking .rules b { color: var(--text); font-weight: 600; }
+</style>
+<p class="fig-title">What does an external model see of a bug ticket?</p>
+<p class="fig-sub">Switch to “Sent to the model”: the harness swaps each identifier for a placeholder before the call, and the bug itself stays readable.</p>
+<div class="fig-body">
+  <p class="tag" data-label>Illustrative ticket, translated · every value is fake · as filed</p>
+  <p class="sample" aria-live="polite">Since the boundary change on 1 March, Yeşiltepe is missing from the Neighbourhood dropdown on the occupancy permit form, so applicant <span class="hl" style="--c: var(--c-5)" data-mask="[NAME_1]">Ayşe Yılmaz</span> (ID <span class="hl" data-mask="[TCKN_1]">10000000146</span>) cannot submit. Her fee was already paid from <span class="hl" data-mask="[IBAN_1]">TR20 0000 0000 0000 0000 0000 01</span>. Project <span class="hl" data-mask="[PROJECT_1]">FC-1042</span>; call me on <span class="hl" data-mask="[PHONE_1]">0500 000 00 00</span>.
+— <span class="hl" style="--c: var(--c-5)" data-mask="[NAME_2]">Mehmet K.</span></p>
+  <div class="fig-controls">
+    <span id="fr-mask-label">Show</span>
+    <div class="seg" role="group" aria-labelledby="fr-mask-label">
+      <button type="button" aria-pressed="true" data-view="raw">Raw</button>
+      <button type="button" aria-pressed="false" data-view="masked">Sent to the model</button>
+    </div>
+  </div>
+  <ul class="rules">
+    <li><code style="--c: var(--c-5)">[NAME_n]</code><span><b>Zero-shot NER</b> · names, wherever they appear</span></li>
+    <li><code style="--c: var(--c-1)">[TCKN_1]</code><span><b>Checksum rule</b> · Turkish ID: 11 digits, the last two check digits</span></li>
+    <li><code style="--c: var(--c-1)">[IBAN_1]</code><span><b>Checksum rule</b> · TR plus 24 digits, checked mod 97</span></li>
+    <li><code style="--c: var(--c-1)">[PHONE_1]</code><span><b>Regex rule</b> · phone numbers</span></li>
+    <li><code style="--c: var(--c-1)">[PROJECT_1]</code><span><b>Regex rule</b> · internal project codes</span></li>
+  </ul>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const spans = root.querySelectorAll('[data-mask]');
+  for (const s of spans) s.dataset.raw = s.textContent;
+  const label = root.querySelector('[data-label]');
+  const buttons = root.querySelectorAll('[data-view]');
+  const set = (view) => {
+    const masked = view === 'masked';
+    for (const s of spans) s.textContent = masked ? s.dataset.mask : s.dataset.raw;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    label.textContent = `Illustrative ticket, translated · every value is fake · ${masked ? 'sent to the model' : 'as filed'}`;
+  };
+  for (const b of buttons) b.addEventListener('click', () => set(b.dataset.view));
+})();
+</script>
+</div>

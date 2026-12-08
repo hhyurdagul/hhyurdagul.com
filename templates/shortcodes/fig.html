@@ -1,0 +1,10 @@
+{#- Inline figure from figures/<name>.html, written in the page's own styles
+    (see "inline figures" in main.css). A figure script is a classic <script>
+    that finds its root with document.currentScript.closest(".fig").
+    Usage: {{ fig(name="flexresolve-gate", caption="…") }} -#}
+<figure class="fig" id="fig-{{ name }}">
+{{ load_data(path="figures/" ~ name ~ ".html", format="plain") | safe }}
+{%- if caption %}
+<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>
+{%- endif %}
+</figure>

@@ -1,33 +1,70 @@
 +++
 title = "Fishometry — Fish Length From a Photo"
-description = "MSc thesis research on estimating fish length from a single photo and the recorded species, without depth sensors or camera calibration: 5.53 cm MAE on 348 held-out angler photos, 36.9% below a species-mean baseline."
+description = "Fish length from one angler photo plus its recorded species, without depth sensors or camera calibration: 5.53 cm mean error on 348 held-out photos, 36.9% below the species mean."
 date = 2026-01-13
-updated = 2026-10-31
-weight = 4
+updated = 2026-12-08
+weight = 5
 
 [extra]
 short_title = "Fishometry"
 card_description = "Fish length from one angler photo, no calibration: error 36.9% below guessing the species mean."
 status = "Completed · Thesis defended"
 role = "Researcher (MSc thesis)"
-showcase = true
+showcase = false
 repo_url = "https://github.com/hhyurdagul/fishometry"
 stack = ["Python", "PyTorch", "YOLO11", "Segment Anything", "Depth Anything V2", "DINOv2", "Nemotron 3 Nano Omni", "XGBoost", "scikit-learn", "Polars", "Streamlit"]
-screenshot = "images/projects/fishometry-demo.png"
-screenshot_alt = "The Fishometry walkthrough's hidden-ruler step: zoomed 1.45×, a 24.7 cm fish spans 287 px and a pixels-to-centimeters rule fitted at the fixed camera distance reads 35.7 cm (illustrative values)."
+metrics = [
+  { value = "5.53 cm", label = "mean error on 348 held-out angler photos" },
+  { value = "36.9%", label = "below guessing the species' mean length" },
+  { value = "13 species", label = "one photo plus its species, no calibration" },
+]
+screenshot = "images/projects/fishometry-card.png"
+screenshot_alt = "Fishometry cover: 5.53 cm mean error from one photo, with a fish measured inside a camera viewfinder."
 +++
+
+Fishometry is my MSc thesis research: estimating a fish's length from a single
+angler photo and the species in the catch record, without depth sensors or
+camera calibration. Catch lengths feed fisheries stock assessment and size
+limits, but angler photos do not show them. The photos and labels were already
+collected; I did all the modeling and evaluation.
+
+## What I did
+
+- Trained YOLO11 detectors for fish, head and tail, and added Depth Anything V2
+  relative depth, Segment Anything outlines and Nemotron 3 Nano Omni scene flags.
+- Compared seven model families in 17 controlled, 17 zoom-derived and 41
+  uncontrolled configurations, from a species-mean baseline to DINOv2 embeddings.
+- Fixed a 70/15/15 split before preprocessing, made every choice on validation
+  MAE, and scored the test set once.
+- Showed that fixed distance acts as a hidden ruler: 0.12 cm MAE on controlled
+  photos, 2.01 cm for the same configuration retrained under digital zoom.
+- Checked whether the model reads the tape measure: error was 38.8% below the
+  species mean with a device visible, 36.2% without one.
+
+{{ fig(name="fishometry-methods", caption="Test MAE on the same 348 held-out angler photos. R² is not reported for the box-coordinates model.") }}
+
+## Results and limits
+
+- 5.53 cm MAE (95% CI 5.06–6.05) on 348 held-out uncontrolled photos, 36.9%
+  below the species-mean baseline of 8.76 cm.
+- Lower error than the species mean for all 13 species, though only marginally
+  for Garfish (8.61 vs 8.64 cm on 9 photos).
+- About 5.5 cm is too large to judge one fish against a minimum size limit;
+  use for whole-catch length composition needs its own test.
+- Results cover new photos from this collection, not new anglers or species:
+  photos of one catch may cross splits.
+
+<details class="writeup">
+<summary>Full write-up<small>Data, pipeline, splits, every result table and where the errors are</small></summary>
+
+## Question and data
 
 Anglers photograph most of the fish they catch, but the photo does not show the
 number fisheries scientists and regulators most often need: the fish's length.
 Catch length data feed stock assessment, especially in data-poor fisheries, and
-minimum size limits are set by length. Fishometry, my MSc thesis research, asks
-how well a model can estimate length from a single photo, without depth
-sensors, camera calibration, or reading a reference object.
-
-On 348 held-out angler photos of 13 species, the best pipeline is off by
-**5.53 cm** on average, against **8.76 cm** for guessing the species' mean
-length (36.9% lower) and 7.60 cm for the validation-selected model on detected
-measurements alone.
+minimum size limits are set by length. The thesis asks how well a model can
+estimate length from a single photo, without depth sensors, camera calibration,
+or reading a reference object.
 
 The data came already collected, with lengths and detector bounding boxes
 labeled: my supervisor organized the controlled capture, and anglers
@@ -37,8 +74,6 @@ scene annotations (run on a university GPU machine), every model family, the
 experiments, and the results explorer. Controlled photos use a marked board
 and some uncontrolled photos contain measuring devices, but no camera
 intrinsics or depth sensors are provided.
-
-{{ demo(name="fishometry") }}
 
 ## Why it is hard
 
@@ -73,21 +108,18 @@ that survives changes in scale and scene.
   [EfficientNet-B3](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b3.html)
   or multi-view [DINOv2](https://github.com/facebookresearch/dinov2) embeddings
   with ridge regression. Every family except the baseline runs with and without
-  depth; the two embedding families run on uncontrolled photos only (17
-  controlled, 17 zoom-derived, and 41 uncontrolled configurations).
-- Splits are 70/15/15 and fixed before preprocessing; everything was chosen on
-  validation MAE and the test set was used once.
+  depth; the two embedding families run on uncontrolled photos only.
 
-{% notes(title="How the splits and selection work") %}
+### Splits and selection
+
 Zoomed versions of a photo stay in their source photo's split. Hyperparameters,
 pipeline design, and the reported configuration were all chosen on validation
 MAE, so the selected configuration's validation MAE is optimistic (4.98 cm on
 uncontrolled photos, against 5.53 cm on test); the test MAE carries no
 selection bias.
 
-Photos are split within species. With no catch or angler IDs, photos of the same
-catch may cross splits, so results apply to new photos from this collection, not
-to new anglers or new species. Uncontrolled labels are the anglers' own tape
+Photos are split within species. With no catch or angler IDs, photos of the
+same catch may cross splits. Uncontrolled labels are the anglers' own tape
 measurements in whole centimeters; controlled labels are in millimeters. MAE
 measures agreement with those labels, not with a calibrated physical
 measurement.
@@ -96,7 +128,6 @@ Confidence intervals are 95% bootstrap intervals from 2,000 resamples of the
 test photos, with all zoom versions of a photo resampled together. They cover
 the choice of test photos, not refitting: every result comes from one split
 and fixed seeds.
-{% end %}
 
 ## Results
 
@@ -107,50 +138,43 @@ and fixed seeds.
 | Uncontrolled | 2,391 angling photos, 13 species, 7–127 cm | 348 | **5.53 cm MAE** (14.0% MAPE; 95% CI 5.06–6.05), DINOv2 + ridge |
 
 Each dataset answers a different question. In controlled photos the fixed
-geometry acts as a hidden ruler, which is why 0.12 cm is possible there.
-Digital zoom (crop and resample, not a moved camera) breaks that ruler: the
-same configuration, retrained on zoom-derived photos, reaches 2.01 cm.
-Relative depth cuts the boosted-tree error by 60% (from 1.79 to 0.71 cm;
-paired 95% CI for the reduction: 0.82–1.36 cm), most likely because its
-values shift with the zoom and tell the model which version it sees; it does
-not measure distance.
+geometry is the ruler. Digital zoom (crop and resample, not a moved camera)
+breaks it: the same configuration, retrained on zoom-derived photos, reaches
+2.01 cm. Relative depth cuts the boosted-tree error on zoom-derived photos by
+60% (from 1.79 to 0.71 cm; paired 95% CI for the reduction: 0.82–1.36 cm),
+most likely because its values shift with the zoom and tell the model which
+version it sees; it does not measure distance.
 
 In uncontrolled photos, the whole photograph helps most: validation-selected
-DINOv2 features reach **5.53 cm MAE**, a 3.23 cm improvement over the
-species-mean baseline (paired 95% CI 2.62–3.86), against 7.60 cm for the
-validation-selected model on detected measurements alone. All receive the
-species from the catch record. Nine test images that failed landmark
-detection are excluded; scoring them at twice the average error would give
-5.67 cm. The pipeline has a lower error than the species average for all 13
-species, though only marginally for Garfish (below).
+DINOv2 features improve on the species-mean baseline by 3.23 cm (paired 95% CI
+2.62–3.86), against 7.60 cm for the validation-selected model on detected
+measurements alone. All models receive the species from the catch record. Nine
+test images that failed landmark detection are excluded; scoring them at twice
+the average error would give 5.67 cm.
 
 About a third of uncontrolled photos show a measuring device. No step reads
 its markings, but the whole-photo embeddings do see it, so the test is whether
 the gain is larger when one is visible. It is almost the same:
 
-| Uncontrolled test photos (device flag from the vision-language annotation) | Photos (n) | DINOv2 pipeline MAE | MAPE | Species-mean baseline | Reduction |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| No device visible | 228 | **6.12 cm** | 14.1% | 9.59 cm | 36.2% |
-| Measuring device visible | 120 | **4.40 cm** | 13.8% | 7.18 cm | 38.8% |
-| **All scored uncontrolled photos** | **348** | **5.53 cm** | 14.0% | 8.76 cm | 36.9% |
+{{ fig(name="fishometry-devices", caption="Test photos grouped by the vision-language annotation's measuring-device flag. MAPE is 14.1% without a device, 13.8% with one and 12.2% with a ruler.") }}
 
 Photos with a device show smaller fish (mean 35.5 against 57.0 cm), so their
 baseline is lower too. The 36 photos with a ruler show a larger reduction
 (45.7%), within chance for a group that small, though a small effect cannot be
 ruled out. This is an observational comparison, not a masking experiment.
 
-Predictions shrink toward the species mean, so unusually small and unusually
-large fish, the ones that matter for size limits, are estimated least
-accurately.
+### Where the errors are
 
-{% notes(title="Where the errors are") %}
 - **By species:** the largest gains are for species with a wide length range,
   such as Pike (14.48 to 8.10 cm). Garfish improves only marginally (8.61 vs
   8.64 cm on 9 photos); five of the nine excluded test photos are also Garfish.
-- **By size:** fish more than 10 cm below their species' mean are overestimated
-  by 8.1 cm on average, and fish more than 10 cm above it are underestimated by
-  7.0 cm. The smallest fish (under 27.7 cm, n = 53) have 5.96 cm MAE and 32.0%
-  MAPE; the largest (94.3–111 cm, n = 15) have 9.14 cm MAE and 8.9% MAPE.
+- **By size:** predictions shrink toward the species mean, so unusually small
+  and unusually large fish, the ones that matter for size limits, are estimated
+  least accurately. Fish more than 10 cm below their species' mean are
+  overestimated by 8.1 cm on average, and fish more than 10 cm above it are
+  underestimated by 7.0 cm. The smallest fish (under 27.7 cm, n = 53) have
+  5.96 cm MAE and 32.0% MAPE; the largest (94.3–111 cm, n = 15) have 9.14 cm
+  MAE and 8.9% MAPE.
 - **Depth:** relative depth cut errors on zoom-derived photos, but on
   uncontrolled photos it had no consistent effect: across 20 matched pairs it
   lowered the error in 10 (clearly in two, by 0.11 and 0.32 cm) and raised it
@@ -158,7 +182,6 @@ accurately.
   DINOv2 pipeline it changed MAE by +0.004 cm (confidence interval crossing
   zero). This suggests that monocular depth tracks capture conditions rather
   than recovering metric distance.
-{% end %}
 
 ## Research explorer
 
@@ -166,21 +189,20 @@ accurately.
 
 The explorer compares predictions with measured lengths by dataset, model,
 split, species, and individual image, so every reported MAE traces back to the
-per-image predictions that produced it.
-The code is public; the photos, labels, and checkpoints are not distributed,
-so the explorer runs locally. These are offline results for the species and
-capture conditions in the data, not a general-purpose measuring tool.
+per-image predictions that produced it. The code is public; the photos,
+labels, and checkpoints are not distributed, so the explorer runs locally.
+These are offline results for the species and capture conditions in the data,
+not a general-purpose measuring tool.
 
 ## What I took from it
 
 - **One photo does not remove scale ambiguity.** Length is almost exact when
-  capture geometry is fixed (0.12 cm), degrades when digital zoom varies the
-  apparent size (2.01 cm for the same linear configuration, retrained), and is
-  about a third better than the species average in ordinary angler photos.
+  capture geometry is fixed, degrades when digital zoom varies the apparent
+  size, and is about a third better than the species average in ordinary
+  angler photos.
 - **Find out where the accuracy comes from.** Fixed geometry explains the
-  near-exact controlled result. In uncontrolled photos the species alone gets
-  the error to 8.76 cm and detected measurements to 7.60 cm; the whole image
-  takes it to 5.53 cm.
-- **Know what the error is good for.** About 5.5 cm is too large to judge a
-  single fish against a minimum size limit; whether it is good enough for the
-  length composition of a whole catch needs its own test.
+  near-exact controlled result. In uncontrolled photos the species alone sets
+  the baseline, detected measurements lower the error a little, and the whole
+  image lowers it most.
+
+</details>

@@ -16,16 +16,24 @@
 
 {% if is_home %}
   <h1 class="sheet-title">{{ config.extra.author }}</h1>
+  <p class="glance-meta">{{ trans(key="role", lang=lang) }} · {{ trans(key="focus", lang=lang) }}</p>
   <p class="sheet-lede">{{ trans(key="bio_1", lang=lang) }}</p>
   <div class="sheet-text">
     <p>{{ trans(key="bio_2", lang=lang) }}</p>
-    <p>You can read more about my work in my <a href="{{ cv_page.permalink }}">CV</a>, or find me on <a href="{{ config.extra.github }}">GitHub</a>, <a href="{{ config.extra.linkedin }}">LinkedIn</a>, and <a href="{{ config.extra.x }}">X</a>.</p>
+    <p>You can read more about my work in my <a href="{{ cv_page.permalink }}">CV</a> (also as a <a href="{{ get_url(path='cv/hasan-huseyin-yurdagul-cv.pdf') }}">PDF</a>), or find me on <a href="{{ config.extra.github }}">GitHub</a>, <a href="{{ config.extra.linkedin }}">LinkedIn</a>, and <a href="{{ config.extra.x }}">X</a>.</p>
     <p>Get in touch: <a href="{{ config.extra.email }}">{{ config.extra.email | replace(from="mailto:", to="") }}</a>.</p>
   </div>
 {% elif is_project %}
   {% if page %}
   <h1 class="sheet-title">{{ page.extra.short_title | default(value=page.title) }}</h1>
   {% if page.description %}<p class="sheet-lede">{{ page.description }}</p>{% endif %}
+  {#- At a glance: three headline results from `extra.metrics` ({ value, label }), then role and status. #}
+  {% if page.extra.metrics %}
+  <dl class="glance">
+    {% for m in page.extra.metrics %}<div><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd></div>{% endfor %}
+  </dl>
+  {% endif %}
+  {% if page.extra.role or page.extra.status %}<p class="glance-meta">{% if page.extra.role %}{{ page.extra.role }}{% endif %}{% if page.extra.role and page.extra.status %} · {% endif %}{% if page.extra.status %}{{ page.extra.status }}{% endif %}</p>{% endif %}
   {% else %}
   <h1 class="sheet-title">{{ section.title }}</h1>
   {% endif %}
@@ -41,7 +49,7 @@
   <h1 class="sheet-title">{{ config.extra.author }}</h1>
   <p class="sheet-lede">{{ page.extra.subtitle }}</p>
   <div class="sheet-text">
-    <p><a href="{{ config.extra.email }}">{{ config.extra.email | replace(from="mailto:", to="") }}</a> · <a href="{{ config.extra.github }}">GitHub</a> · <a href="{{ config.extra.linkedin }}">LinkedIn</a></p>
+    <p><a href="{{ config.extra.email }}">{{ config.extra.email | replace(from="mailto:", to="") }}</a> · <a href="{{ config.extra.github }}">GitHub</a> · <a href="{{ config.extra.linkedin }}">LinkedIn</a> · <a href="{{ get_url(path='cv/hasan-huseyin-yurdagul-cv.pdf') }}">PDF</a></p>
     <p>Updated {{ page.extra.updated }}</p>
   </div>
 {% else %}
