@@ -501,17 +501,5 @@
         ]
       }
     ]
-  },
-  {
-    "label": "Reusable consulting tools",
-    "items": [
-      {
-        "company": "MLStudio",
-        "dates": "Desktop lineage · Streamlit/PyTorch rewrite",
-        "description": "Built a reusable desktop forecasting workbench used across 30+ organizations, cutting time to a first validated model from 10 working days to 2. Later rewrote it in Streamlit/PyTorch with time-aware validation and versioned model bundles.",
-        "tools": ["Python", "Tkinter", "Streamlit", "PyTorch", "Polars", "scikit-learn"],
-        "domain": ["Forecasting Workbench", "Model Validation"]
-      }
-    ]
   }
 ]

@@ -29,10 +29,10 @@ I'm a machine learning engineer and R&D lead. I build production ML and LLM syst
 
 #### AI/ML Engineer → Senior AI/ML Engineer (Jan 2023) <span class="when">Apr 2021 – Dec 2023</span>
 
-- I built computer-vision pipelines for Enerjisa to screen field photos, flag unusable images and reduce manual annotation work.
+- I automated field-photo screening for Enerjisa, Türkiye's largest power distributor: YOLOv8 and OpenCV screened 1.2M photos at over 1,000 images a minute on one GPU, and manual annotation effort fell by an estimated 60%.
 - I developed text classifiers to route citizen complaints to the right municipal teams.
-- I built predictive-maintenance models from energy-system telemetry and evaluated them on held-out data.
-- I developed forecasting pipelines for municipal water demand and industrial gas and electricity consumption.
+- I built predictive-maintenance classifiers on Enerjisa telemetry, flagging 78% of failures at least 5 days ahead at 2 false alarms per asset per month.
+- I built 7-day LSTM water-demand forecasting for İSKİ (Istanbul), with 4.1% MAPE against 6.3% for its prior method, and forecasting pipelines for industrial gas and electricity consumption.
 
 ### OxyAI
 
@@ -40,7 +40,7 @@ I'm a machine learning engineer and R&D lead. I build production ML and LLM syst
 
 #### AI/ML Engineer (Part-time Contract) <span class="when">May 2021 – Jan 2023</span>
 
-I built recommendation systems for an online art gallery and an audiobook app. The work combined text and image features, matrix factorization and onboarding for new users. Both systems remained in production for more than three years.
+I built recommendation systems for Collectors, an online art gallery (click-through 14% above the prior popularity list), and Dinlebi, an audiobook app with 120K users. The work combined text and image features, matrix factorization and onboarding for new users. Both systems remained in production for more than three years.
 
 ## Consulting
 
@@ -50,8 +50,9 @@ I built recommendation systems for an online art gallery and an audiobook app. T
 
 I start with the decision a model needs to support: what the target means, what data will be available when a prediction is made, and whether that data is useful. I then compare approaches and deliver the results as reports, apps or APIs.
 
-- **Inveon (2022 – Sep 2026):** I built semantic product search, automated product categorization, and APIs for predicting order cancellations and returns.
-- **Moka (part-time advisory, since 2023):** I build and deploy services for merchant-churn scoring, price quoting and revenue forecasting, using FastAPI, Docker and Azure.
+- **Inveon (2022 – Sep 2026):** I built semantic product search across 12 stores (zero-result searches fell 35% after rollout), a production classifier that categorizes 20K products a month, and APIs for predicting order cancellations and returns.
+- **Moka (part-time advisory, since 2023):** I build and deploy services for merchant-churn scoring, price quoting and revenue forecasting, using FastAPI, Docker and Azure. They handle 40K calls a month, and quotes take minutes instead of 2 days.
+- **MLStudio (my own tool):** I built a desktop forecasting workbench used across 30+ organizations, cutting the time to a first validated model from 10 working days to 2. I later rewrote it in Streamlit and PyTorch with time-aware validation and versioned model bundles.
 
 {{ engagements() }}
 
@@ -59,7 +60,7 @@ I start with the decision a model needs to support: what the target means, what 
 
 - **Language models and agents:** coding and tool-calling agents, Model Context Protocol, retrieval-augmented generation, hybrid retrieval, embeddings, retrieval evaluation, LoRA/QLoRA fine-tuning, vLLM serving (FP8), PII redaction, LLM evaluation and human review workflows
 - **Machine learning:** PyTorch, scikit-learn, XGBoost/LightGBM, sentence-transformers, UMAP/HDBSCAN, computer vision (YOLO, SAM, DINOv2, OpenCV, OCR, LiDAR), recommendation systems and time-series forecasting
-- **Engineering:** Python, Rust, SQL, Polars, FastAPI, Docker (including agent sandboxes), Azure, on-premises GPU serving, CI/CD, MLflow, Weights & Biases, Git and Nix
+- **Engineering:** Python, Rust, SQL, PostgreSQL/pgvector, Polars, FastAPI, Docker (including agent sandboxes), Azure, on-premises GPU serving, CI/CD, MLflow, Weights & Biases, Git and Nix
 - **Languages:** Turkish (native), English (C1; IELTS 7.5)
 
 ## Education

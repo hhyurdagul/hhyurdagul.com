@@ -11,10 +11,11 @@
   {% block robots %}{% endblock robots %}
   <meta name="theme-color" content="#F5EDE3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1715" media="(prefers-color-scheme: dark)">
-  <link rel="canonical" href="{{ current_url | default(value=config.base_url) }}">
+  {#- Undefined on the 404 page, which has no address of its own. #}
+  {% if current_url %}<link rel="canonical" href="{{ current_url }}">{% endif %}
   <meta property="og:site_name" content="{{ config.title }}">
   <meta property="og:type" content="{% block ogtype %}website{% endblock ogtype %}">
-  <meta property="og:url" content="{{ current_url | default(value=config.base_url) }}">
+  {% if current_url %}<meta property="og:url" content="{{ current_url }}">{% endif %}
   <meta property="og:title" content="{% block ogtitle %}{{ config.title }}{% endblock ogtitle %}">
   <meta property="og:description" content="{% block ogdesc %}{{ config.description }}{% endblock ogdesc %}">
   {% block ogimage %}
@@ -28,6 +29,7 @@
   <link rel="stylesheet" href="{{ get_url(path='css/main.css', cachebust=true) }}">
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg', cachebust=true) }}">
   <link rel="apple-touch-icon" href="{{ get_url(path='apple-touch-icon.png') }}">
+  <link rel="alternate" type="application/atom+xml" title="Writing · {{ config.title }}" href="{{ get_url(path='writing/atom.xml') }}">
   {% block head_extra %}{% endblock head_extra %}
   {#- Hold first paint, and so the view-transition snapshot, until the header with the title is parsed. #}
   <link rel="expect" href="#directory" blocking="render">

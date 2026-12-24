@@ -10,7 +10,7 @@ music = "audio/shrines-of-wrath.mp3"
 music_title = "Shrines of Wrath · Dvir Silverstone"
 +++
 
-{{ figure(src="/images/writing/the-joy-of-serendipity.jpg", alt="Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate") }}
+{{ figure(src="/images/writing/the-joy-of-serendipity.jpg", alt="Illustration of an open notebook and fountain pen on a mossy log in a night forest, glowing notes drifting toward a torii gate", eager=true) }}
 
 I was originally thinking of something other than serendipity—well, actually,
 not other than. I was thinking of the joy of note-taking, and also about the game

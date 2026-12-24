@@ -1,0 +1,102 @@
+<div>
+<style>
+  #fig-floodguard-replay .events { display: grid; gap: 1.75rem; margin-top: 0.75rem; }
+  #fig-floodguard-replay .obs { --c: var(--c-5); }
+  #fig-floodguard-replay .fc { --c: var(--c-1); }
+  #fig-floodguard-replay .where { color: var(--text-2); font-size: 0.8125rem; }
+  #fig-floodguard-replay .live { display: flex; gap: clamp(1rem, 4vw, 2.25rem); margin-top: 0.5rem; white-space: nowrap; color: var(--muted); font-size: 0.75rem; }
+  #fig-floodguard-replay .live b { display: block; color: var(--text); font: 500 1.25rem/1.4 var(--font-mono); }
+  #fig-floodguard-replay .live .val::before { content: ""; display: inline-block; width: 1rem; margin-right: 0.4rem; border-top: 3px solid var(--c); vertical-align: 0.25rem; }
+  #fig-floodguard-replay .live .fc::before { border-top-style: dashed; }
+
+  #fig-floodguard-replay .line.fc { stroke-dasharray: 6 5; }
+
+  #fig-floodguard-replay .say { display: grid; font-size: 0.875rem; }
+  #fig-floodguard-replay .say > * { grid-area: 1 / 1; transition: opacity 300ms; }
+  #fig-floodguard-replay .issued { color: var(--muted); }
+  #fig-floodguard-replay .say > :not(.on) { opacity: 0; }
+
+  #fig-floodguard-replay .anim > .event { grid-area: 1 / 1; transition: opacity 300ms; }
+  #fig-floodguard-replay .anim > .event:not(.on) { opacity: 0; }
+</style>
+<div class="replay-top">
+  <p class="fig-title">The forecast is fixed at midnight. Then the river moves.</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<div class="events">
+  <div class="event" data-max="80" role="img" aria-label="Station D22A114, 4 July 2023. The forecast issued at midnight and the river both stay near 5 cubic metres per second until noon. The river then rises to 65 at 15:00, an hour before the forecast does, and both peak at about 72 at 16:00 and recede together.">
+    <p class="where">Station D22A114 · 4 July 2023 · flow in m³/s</p>
+    <p class="live"><span>Time <b class="clock">Peak</b></span><span class="val obs">River <b>72</b></span><span class="val fc">Forecast <b>73</b></span></p>
+    <div class="plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="grid" d="M0 75H100M0 50H100M0 25H100M0 0H100"/>
+        <polygon class="area obs"/>
+        <polyline class="line fc" points="0.00,98.75 4.35,98.75 8.70,98.48 13.04,95.00 17.39,92.01 21.74,92.23 26.09,93.37 30.43,94.24 34.78,94.51 39.13,94.40 43.48,94.73 47.83,94.62 52.17,94.73 56.52,94.24 60.87,89.24 65.22,65.87 69.57,9.24 73.91,13.75 78.26,18.10 82.61,28.75 86.96,35.60 91.30,46.52 95.65,51.25 100.00,60.00"/>
+        <polyline class="line obs" points="0.00,98.75 4.35,98.64 8.70,95.00 13.04,92.23 17.39,91.90 21.74,92.50 26.09,93.37 30.43,93.75 34.78,93.75 39.13,94.24 43.48,94.62 47.83,94.62 52.17,94.62 56.52,90.98 60.87,73.48 65.22,19.40 69.57,9.62 73.91,13.15 78.26,17.50 82.61,23.75 86.96,35.00 91.30,44.62 95.65,51.25 100.00,56.85"/>
+      </svg>
+      <span class="y" style="--at:0%">0</span><span class="y" style="--at:50%">40</span><span class="y" style="--at:100%">80</span>
+      <span class="x" style="--at:0%">00:00</span><span class="x" style="--at:26.09%">06:00</span><span class="x" style="--at:52.17%">12:00</span><span class="x" style="--at:78.26%">18:00</span><span class="x" style="--at:100%">23:00</span>
+      <span class="now"></span>
+    </div>
+    <p class="say"><span class="issued">Forecast issued for the next 24 hours.</span><span class="verdict on"><b>Peak caught.</b> About 72 m³/s at the right hour, though the forecast rose an hour late.</span></p>
+  </div>
+  <div class="event" data-max="25" role="img" aria-label="Station D08A084, 5 April 2021, a small and flashy basin. The river stays near 1 cubic metre per second until 14:00, then jumps to about 20 at 16:00. The forecast issued at midnight reaches only about 5, at 17:00.">
+    <p class="where">Station D08A084 · 5 April 2021 · flow in m³/s</p>
+    <p class="live"><span>Time <b class="clock">Peak</b></span><span class="val obs">River <b>20</b></span><span class="val fc">Forecast <b>5</b></span></p>
+    <div class="plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="grid" d="M0 80H100M0 60H100M0 40H100M0 20H100M0 0H100"/>
+        <polygon class="area obs"/>
+        <polyline class="line fc" points="0.00,99.62 4.35,99.29 8.70,98.80 13.04,98.70 17.39,99.13 21.74,99.18 26.09,99.40 30.43,99.46 34.78,99.29 39.13,99.18 43.48,96.79 47.83,97.12 52.17,97.39 56.52,96.79 60.87,94.40 65.22,94.40 69.57,87.17 73.91,79.62 78.26,80.82 82.61,82.01 86.96,84.78 91.30,83.21 95.65,91.20 100.00,92.39"/>
+        <polyline class="line obs" points="0.00,99.67 4.35,99.67 8.70,99.67 13.04,99.67 17.39,99.67 21.74,99.67 26.09,99.67 30.43,99.67 34.78,99.62 39.13,97.99 43.48,98.21 47.83,98.21 52.17,97.61 56.52,95.60 60.87,95.60 65.22,85.98 69.57,18.42 73.91,21.20 78.26,44.78 82.61,68.80 86.96,68.80 91.30,88.42 95.65,91.20 100.00,92.83"/>
+      </svg>
+      <span class="y" style="--at:0%">0</span><span class="y" style="--at:40%">10</span><span class="y" style="--at:80%">20</span>
+      <span class="x" style="--at:0%">00:00</span><span class="x" style="--at:26.09%">06:00</span><span class="x" style="--at:52.17%">12:00</span><span class="x" style="--at:78.26%">18:00</span><span class="x" style="--at:100%">23:00</span>
+      <span class="now"></span>
+    </div>
+    <p class="say"><span class="issued">Forecast issued for the next 24 hours.</span><span class="verdict on"><b>Peak missed.</b> The river reached about 20 m³/s; the forecast said 5.</span></p>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const stage = root.querySelector('.events');
+  // Per event, in ms: the forecast sweeps in, the day runs, the verdict holds.
+  const SWEEP = 1300, START = 2000, DAY = 6900, SCENE = 12000, HOURS = 23;
+
+  const events = [...stage.children].map((el) => {
+    const $ = (s) => el.querySelector(s);
+    return { el, max: +el.dataset.max, fc: replay.line($('.line.fc')), obs: replay.line($('.line.obs')), area: $('.area'), now: $('.now'),
+      clock: $('.clock'), river: $('.val.obs b'), forecast: $('.val.fc b'), issued: $('.issued'), verdict: $('.verdict') };
+  });
+
+  const fill = (area, pts) => area.setAttribute('points', [[0, 100], ...pts, [pts.at(-1)[0], 100]].join(' '));
+  const flow = (e, y) => {
+    const v = (1 - y / 100) * e.max;
+    return v < 9.95 ? v.toFixed(1) : v.toFixed(0);
+  };
+  for (const e of events) fill(e.area, e.obs.pts);
+
+  replay(root, SCENE * events.length, (t) => {
+    stage.classList.add('anim');
+    const u = t % SCENE;
+    events.forEach((e, k) => {
+      const on = k === Math.floor(t / SCENE);
+      e.el.classList.toggle('on', on);
+      if (!on) return;
+      const h = Math.min(Math.max((u - START) / DAY, 0), 1) * HOURS;
+      const obs = replay.trace(e.obs, h), [x, y] = obs.at(-1), hour = Math.floor(h);
+      replay.trace(e.fc, Math.min(u / SWEEP, 1) * HOURS);
+      fill(e.area, obs);
+      e.now.style.left = x + '%';
+      e.now.style.top = y + '%';
+      e.clock.textContent = String(hour).padStart(2, '0') + ':00';
+      e.river.textContent = flow(e, e.obs.pts[hour][1]);
+      e.forecast.textContent = flow(e, e.fc.pts[hour][1]);
+      e.issued.classList.toggle('on', u < START);
+      e.verdict.classList.toggle('on', u > START + DAY + 300);
+    });
+  });
+})();
+</script>
+</div>

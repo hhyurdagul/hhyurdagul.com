@@ -7,7 +7,7 @@ weight = 6
 
 [extra]
 short_title = "Electricity Forecasting"
-card_description = "Zero-shot TimesFM vs the official day-ahead plan for the Turkish grid: 3.47% vs 3.13% MAPE over 1,824 hours, ahead on ordinary hours, behind on holidays."
+card_description = "Zero-shot TimesFM against the official day-ahead plan for the Turkish grid."
 status = "Deployed"
 role = "Senior ML Engineer · R&D Lead"
 showcase = false
@@ -28,6 +28,8 @@ the forecasts against the official day-ahead load plan that TEİAŞ makes and
 EPİAŞ publishes (the EPİAŞ plan). I built it end to end; it runs on Universal's
 on-premises machines.
 
+{{ fig(name="electricity-replay", caption="Four days of the backtest, 21–24 April 2026, in GWh per hour; percentages are each day's MAPE. Over all 1,824 hours the plan is ahead, 3.13% to 3.47%.", replay=true) }}
+
 ## What I did
 
 - Built the EPİAŞ API client (hourly consumption, the plan, profiling
@@ -42,8 +44,6 @@ on-premises machines.
   2.92% MAPE) and lost on holidays (12.67% vs 4.89%).
 - Tested the MAE gap over 76 days with Newey–West errors: not significant
   (p = 0.59), so one window does not settle the ranking.
-
-{{ fig(name="electricity-hours", caption="24-hour forecasts, April 1–June 16, 2026, less May 12. Holidays are 192 of 1,824 hours, enough to turn TimesFM's ordinary-hour lead into an overall deficit.") }}
 
 ## Results and limits
 
@@ -105,7 +105,16 @@ ordinary-hour lead may come from that fresher data.
 
 ## 24-hour results
 
-The hours figure above gives the split. Holidays follow the repo's mask:
+Holidays are 192 of the 1,824 hours, enough to turn TimesFM's ordinary-hour
+lead into an overall deficit:
+
+| 24-hour MAPE | Hours | TimesFM 2.5 | EPİAŞ plan |
+| :--- | ---: | ---: | ---: |
+| Ordinary hours | 1,632 | **2.39%** | 2.92% |
+| Holiday hours | 192 | 12.67% | **4.89%** |
+| **All** | 1,824 | 3.47% | **3.13%** |
+
+Holidays follow the repo's mask:
 National Sovereignty and Children's Day (Apr 23), Labour and Solidarity Day
 (May 1), Commemoration of Atatürk, Youth and Sports Day (May 19), and the Eid
 al-Adha break as full days, May 25–29. That break includes the May 25

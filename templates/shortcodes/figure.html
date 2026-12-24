@@ -1,5 +1,6 @@
 {#- Figure with intrinsic size, lazy loading, and raster images re-encoded
-    to WebP. The image links to the original. A leading slash uses static/. -#}
+    to WebP. The image links to the original. A leading slash uses static/.
+    `eager=true` is for a cover in the first viewport, the likely LCP image. -#}
 {%- set file = src | trim_start_matches(pat="./") -%}
 {%- if file is starting_with("/") -%}
   {%- set path = file | trim_start_matches(pat="/") -%}
@@ -16,7 +17,7 @@
   {%- set url = img.url -%}{%- set w = img.width -%}{%- set h = img.height -%}
 {%- endif %}
 <figure class="figure">
-  <a href="{{ original_url }}"><img src="{{ url }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async"></a>
+  <a href="{{ original_url }}"><img src="{{ url }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async"></a>
   {%- if caption %}
   <figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>
   {%- endif %}

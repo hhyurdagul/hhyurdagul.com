@@ -3,8 +3,8 @@
 <li><a class="row" href="{{ item.permalink }}"><span class="row-main">{{ item.title }}</span><time class="row-aside" datetime="{{ item.date | date(format='%Y-%m-%d') }}">{{ item.date | date(format="%b %Y") }}</time></a></li>
 {% endmacro article_row %}
 
-{#- The cover (`extra.screenshot`, a 4:3 card from scripts/project-cards.py)
-    fills the card, cropped to its top centre. `priority`: "lazy" (default)
+{#- The cover (`extra.screenshot`, a 5:3 card from scripts/project-cards.py)
+    fills the card. `priority`: "lazy" (default)
     for cards below the fold, "eager" for cards in the first viewport, "high"
     for the likely LCP image. #}
 {% macro card(project, summary=true, priority="lazy") %}
@@ -12,7 +12,7 @@
 {% if project.extra.card_description %}{% set text = project.extra.card_description %}{% else %}{% set text = project.description %}{% endif %}
 <li>
   <a class="card" href="{{ project.permalink }}">
-    {% set preview = resize_image(path=src, height=600, op="fit_height", format="webp", quality=82) %}
+    {% set preview = resize_image(path=src, width=800, op="fit_width", format="webp", quality=82) %}
     <span class="card-frame">
       <img src="{{ preview.url }}" alt="{{ project.extra.screenshot_alt | default(value='') }}" width="{{ preview.width }}" height="{{ preview.height }}"{% if priority == "lazy" %} loading="lazy"{% elif priority == "high" %} fetchpriority="high"{% endif %} decoding="async">
     </span>

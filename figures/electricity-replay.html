@@ -1,0 +1,89 @@
+<div>
+<style>
+  #fig-electricity-replay .actual { --c: var(--c-5); }
+  #fig-electricity-replay .fc { --c: var(--c-1); }
+  #fig-electricity-replay .lep { --c: var(--c-2); }
+  #fig-electricity-replay .line.fc { stroke-dasharray: 6 5; }
+  #fig-electricity-replay .line.lep { stroke-width: 1.5; stroke-dasharray: 2 4; }
+  #fig-electricity-replay .keys { display: flex; flex-wrap: wrap; gap: 0.125rem 1.125rem; margin-top: 0.75rem; color: var(--text-2); font-size: 0.8125rem; }
+  #fig-electricity-replay .key::before { content: ""; display: inline-block; width: 1rem; margin-right: 0.4rem; border-top: 3px solid var(--c); vertical-align: 0.25rem; }
+  #fig-electricity-replay .key.fc::before { border-top-style: dashed; }
+  #fig-electricity-replay .key.lep::before { border-top-style: dotted; }
+  #fig-electricity-replay .plot { height: 13rem; margin-bottom: 0; }
+  #fig-electricity-replay .band { position: absolute; inset-block: 0; left: 50.26%; width: 25.26%; background: color-mix(in srgb, var(--c-4) 12%, transparent); }
+  #fig-electricity-replay .band span { position: absolute; top: 0.375rem; left: 0; right: 0; color: var(--c-4); font-size: 0.75rem; font-weight: 600; text-align: center; }
+
+  /* One column per day, under its quarter of the plot. */
+  #fig-electricity-replay .days { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0.5rem 0.75rem 0 1.75rem; font-size: 0.8125rem; text-align: center; }
+  #fig-electricity-replay .day b { font-weight: 600; white-space: nowrap; }
+  #fig-electricity-replay .score { display: grid; justify-content: center; color: var(--muted); font-family: var(--font-mono); transition: opacity 300ms; }
+  #fig-electricity-replay .score .win { color: var(--text); font-weight: 700; }
+  #fig-electricity-replay .anim .day:not(.on) .score { opacity: 0; }
+  #fig-electricity-replay .say { min-height: 1.5em; margin-top: 0.75rem; font-size: 0.875rem; }
+  #fig-electricity-replay .say span { transition: opacity 300ms; }
+  #fig-electricity-replay .anim .say span:not(.on) { opacity: 0; }
+  @media (max-width: 36rem) {
+    #fig-electricity-replay .day b span { display: none; }
+    #fig-electricity-replay .score .key::before { width: 0.5rem; margin-right: 0.25rem; }
+    #fig-electricity-replay .days { font-size: 0.75rem; }
+  }
+</style>
+<div class="replay-top">
+  <p class="fig-title">TimesFM leads the official plan, then meets a holiday</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<div class="stage" role="img" aria-label="Turkish electricity demand by the hour, 21 to 24 April 2026, against two forecasts for each day. Mean error, TimesFM then the official plan: Tuesday 1.4% and 3.0%; Wednesday 1.2% and 2.6%; Thursday 23 April, a national holiday, 7.0% and 1.8%, because TimesFM forecast a normal working day; Friday 4.0% and 4.9%.">
+  <p class="keys"><span class="key actual">Real demand</span><span class="key fc">TimesFM</span><span class="key lep">Official plan</span></p>
+  <div class="plot">
+    <span class="band"><span>Holiday</span></span>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="grid" d="M0 78.95H100M0 52.63H100M0 26.319999999999993H100"/>
+      <polyline class="line lep" points="0.0,45.07 1.05,54.57 2.11,60.29 3.16,63.51 4.21,64.61 5.26,60.76 6.32,56.54 7.37,43.18 8.42,14.51 9.47,7.74 10.53,7.1 11.58,6.09 12.63,14.81 13.68,16.67 14.74,16.54 15.79,18.48 16.84,18.24 17.89,17.79 18.95,20.64 20.0,11.94 21.05,8.63 22.11,14.37 23.16,23.72 24.21,34.16"/>
+      <polyline class="line fc" points="0.0,47.29 1.05,56.04 2.11,62.08 3.16,65.36 4.21,66.5 5.26,64.76 6.32,65.4 7.37,56.84 8.42,31.76 9.47,20.01 10.53,16.29 11.58,13.64 12.63,19.77 13.68,19.27 14.74,17.12 15.79,19.24 16.84,18.5 17.89,18.92 18.95,18.55 20.0,11.92 21.05,9.47 22.11,15.61 23.16,25.63 24.21,35.15"/>
+      <polyline class="line lep" points="25.26,46.49 26.32,53.99 27.37,61.25 28.42,64.07 29.47,64.98 30.53,61.59 31.58,58.27 32.63,44.52 33.68,16.74 34.74,8.88 35.79,9.23 36.84,7.15 37.89,16.76 38.95,16.77 40.0,16.21 41.05,19.39 42.11,21.37 43.16,20.6 44.21,22.19 45.26,13.96 46.32,9.65 47.37,15.74 48.42,24.73 49.47,34.04"/>
+      <polyline class="line fc" points="25.26,46.83 26.32,55.85 27.37,62.17 28.42,65.76 29.47,66.41 30.53,64.6 31.58,64.5 32.63,53.99 33.68,29.57 34.74,17.28 35.79,13.98 36.84,12.39 37.89,18.82 38.95,18.99 40.0,16.46 41.05,17.38 42.11,16.89 43.16,16.72 44.21,17.59 45.26,12.76 46.32,10.26 47.37,16.61 48.42,26.57 49.47,37.42"/>
+      <polyline class="line lep" points="50.53,49.64 51.58,62.68 52.63,70.71 53.68,76.07 54.74,78.33 55.79,81.5 56.84,89.92 57.89,83.04 58.95,59.98 60.0,43.08 61.05,34.93 62.11,27.91 63.16,33.04 64.21,33.16 65.26,29.59 66.32,31.55 67.37,33.26 68.42,34.19 69.47,33.24 70.53,24.68 71.58,17.77 72.63,23.8 73.68,31.9 74.74,42.73"/>
+      <polyline class="line fc" points="50.53,48.65 51.58,57.37 52.63,63.04 53.68,66.69 54.74,67.86 55.79,66.05 56.84,66.78 57.89,56.48 58.95,30.36 60.0,17.46 61.05,13.57 62.11,11.64 63.16,18.87 64.21,20.32 65.26,18.27 66.32,19.65 67.37,18.92 68.42,18.45 69.47,19.89 70.53,14.94 71.58,12.2 72.63,18.53 73.68,27.7 74.74,38.22"/>
+      <polyline class="line lep" points="75.79,43.89 76.84,52.98 77.89,58.52 78.95,61.88 80.0,62.84 81.05,59.64 82.11,57.13 83.16,43.62 84.21,16.64 85.26,8.56 86.32,9.22 87.37,6.04 88.42,18.03 89.47,15.03 90.53,14.22 91.58,16.89 92.63,16.71 93.68,17.25 94.74,19.71 95.79,12.59 96.84,8.51 97.89,15.15 98.95,25.96 100.0,35.77"/>
+      <polyline class="line fc" points="75.79,56.94 76.84,65.95 77.89,72.91 78.95,77.35 80.0,78.78 81.05,77.67 82.11,78.61 83.16,70.12 84.21,46.3 85.26,33.43 86.32,29.98 87.37,28.53 88.42,35.29 89.47,36.42 90.53,31.79 91.58,32.22 92.63,32.06 93.68,30.57 94.74,30.78 95.79,25.97 96.84,24.01 97.89,31.29 98.95,39.35 100.0,48.11"/>
+      <polyline class="line actual" points="0.0,46.12 1.05,55.07 2.11,61.41 3.16,64.46 4.21,65.4 5.26,63.82 6.32,67.63 7.37,56.31 8.42,30.36 9.47,22.55 10.53,20.2 11.58,18.17 12.63,27.36 13.68,25.78 14.74,23.27 15.79,27.66 16.84,25.47 17.89,22.36 18.95,21.98 20.0,14.8 21.05,9.72 22.11,16.09 23.16,25.63 24.21,35.71 25.26,46.69 26.32,56.65 27.37,62.84 28.42,66.53 29.47,67.54 30.53,66.15 31.58,67.56 32.63,57.5 33.68,31.86 34.74,16.5 35.79,12.89 36.84,8.12 37.89,19.55 38.95,12.67 40.0,9.18 41.05,10.2 42.11,9.87 43.16,11.06 44.21,15.54 45.26,10.71 46.32,7.69 47.37,15.03 48.42,27.25 49.47,38.0 50.53,51.77 51.58,61.96 52.63,71.95 53.68,74.25 54.74,74.34 55.79,74.62 56.84,78.49 57.89,76.03 58.95,56.46 60.0,42.62 61.05,34.53 62.11,32.52 63.16,34.66 64.21,33.85 65.26,32.54 66.32,35.64 67.37,36.58 68.42,35.4 69.47,34.01 70.53,26.62 71.58,21.59 72.63,27.54 73.68,36.94 74.74,46.36 75.79,53.5 76.84,62.36 77.89,68.59 78.95,72.34 80.0,72.32 81.05,70.86 82.11,72.49 83.16,61.2 84.21,33.15 85.26,21.64 86.32,19.71 87.37,16.67 88.42,26.59 89.47,31.04 90.53,23.35 91.58,25.62 92.63,24.55 93.68,23.37 94.74,25.86 95.79,19.74 96.84,14.03 97.89,19.51 98.95,28.1 100.0,37.93"/>
+    </svg>
+    <span class="y" style="--at:21.05%">30</span><span class="y" style="--at:47.37%">35</span><span class="y" style="--at:73.68%">40</span>
+    <span class="now"></span>
+  </div>
+  <div class="days">
+    <div class="day"><b>Tue 21<span> Apr</span></b><span class="score"><span class="key fc win">1.4%</span><span class="key lep">3.0%</span></span></div>
+    <div class="day"><b>Wed 22<span> Apr</span></b><span class="score"><span class="key fc win">1.2%</span><span class="key lep">2.6%</span></span></div>
+    <div class="day off"><b>Thu 23<span> Apr</span></b><span class="score"><span class="key fc">7.0%</span><span class="key lep win">1.8%</span></span></div>
+    <div class="day"><b>Fri 24<span> Apr</span></b><span class="score"><span class="key fc win">4.0%</span><span class="key lep">4.9%</span></span></div>
+  </div>
+  <p class="say"><span class="on">TimesFM only sees past demand. Nobody told it Thursday was a holiday.</span></p>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const stage = root.querySelector('.stage');
+  const $ = (s) => stage.querySelector(s);
+  const lines = (s) => [...stage.querySelectorAll('.line' + s)].map(replay.line);
+  const fc = lines('.fc'), lep = lines('.lep'), [actual] = lines('.actual');
+  const days = [...stage.querySelectorAll('.day')], now = $('.now'), say = $('.say span');
+
+  // Per day, in ms: both forecasts appear, the hours run, the score shows.
+  const ISSUE = 600, RUN = 2700, DAY = 3900, HOLD = 3600;
+  replay(root, DAY * days.length + HOLD, (t) => {
+    stage.classList.add('anim');
+    const k = Math.min(Math.floor(t / DAY), days.length - 1), u = t - k * DAY;
+    for (const series of [fc, lep]) series.forEach((line, i) => {
+      replay.trace(line, i < k ? 23 : i > k ? -1 : Math.min(u / ISSUE, 1) * 23);
+    });
+    // Runs into the next midnight, except on the last day, which ends at 23:00.
+    const hour = Math.min(k * 24 + Math.min(Math.max((u - ISSUE) / RUN, 0), 1) * 24, 95);
+    const [x, y] = replay.trace(actual, hour).at(-1);
+    now.style.left = x + '%';
+    now.style.top = y + '%';
+    days.forEach((el, i) => el.classList.toggle('on', i < k || (i === k && u > ISSUE + RUN)));
+    say.classList.toggle('on', k > 2 || (k === 2 && u > ISSUE + RUN));
+  });
+})();
+</script>
+</div>

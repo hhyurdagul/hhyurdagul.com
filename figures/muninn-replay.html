@@ -1,0 +1,25 @@
+<div>
+<style>
+  #fig-muninn-replay video { display: block; width: 100%; height: auto; margin-top: 0.75rem; border-radius: 0.5rem; background: #1E1E2E; }
+</style>
+<div class="replay-top">
+  <p class="fig-title">Ask your notes, then change them with approval</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<video width="1080" height="660" poster="/video/muninn-wide.webp" src="/video/muninn-wide.mp4" muted loop playsinline preload="none" aria-label="Muninn in a terminal. Asked what was decided about storage, it searches the notes, reads the project note and answers with its source. Told to remember that the beta ships in January, it shows the change to MEMORY.md as a diff, waits for the user to approve it, and saves it."></video>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const video = root.querySelector('video');
+  // Phones get their own recording in a narrow terminal, so the text stays readable.
+  if (matchMedia('(max-width: 36rem)').matches) {
+    video.width = 560;
+    video.height = 700;
+    video.poster = '/video/muninn-phone.webp';
+    video.src = '/video/muninn-phone.mp4';
+  }
+  // Scrolling away can interrupt play() before it settles; that is not an error.
+  player(root, () => { video.play().catch(() => {}); }, () => video.pause());
+})();
+</script>
+</div>

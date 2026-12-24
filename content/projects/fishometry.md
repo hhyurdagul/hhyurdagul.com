@@ -7,7 +7,7 @@ weight = 5
 
 [extra]
 short_title = "Fishometry"
-card_description = "Fish length from one angler photo, no calibration: error 36.9% below guessing the species mean."
+card_description = "Fish length from one angler photo and its species, with no calibration."
 status = "Completed · Thesis defended"
 role = "Researcher (MSc thesis)"
 showcase = false
@@ -28,6 +28,8 @@ camera calibration. Catch lengths feed fisheries stock assessment and size
 limits, but angler photos do not show them. The photos and labels were already
 collected; I did all the modeling and evaluation.
 
+{{ fig(name="fishometry-replay", caption="One of the 348 held-out test photos, with each model's real guess; it was picked because the errors are near average. Every model is told the species.", replay=true) }}
+
 ## What I did
 
 - Trained YOLO11 detectors for fish, head and tail, and added Depth Anything V2
@@ -40,8 +42,6 @@ collected; I did all the modeling and evaluation.
   photos, 2.01 cm for the same configuration retrained under digital zoom.
 - Checked whether the model reads the tape measure: error was 38.8% below the
   species mean with a device visible, 36.2% without one.
-
-{{ fig(name="fishometry-methods", caption="Test MAE on the same 348 held-out angler photos. R² is not reported for the box-coordinates model.") }}
 
 ## Results and limits
 
@@ -145,6 +145,17 @@ breaks it: the same configuration, retrained on zoom-derived photos, reaches
 most likely because its values shift with the zoom and tell the model which
 version it sees; it does not measure distance.
 
+On the 348 uncontrolled test photos, the more of the photo a model uses, the
+lower its error:
+
+| Model | MAE | Within-species R² |
+| :--- | ---: | ---: |
+| Species mean (no image) | 8.76 cm | −0.06 |
+| Box coordinates, XGBoost | 8.23 cm | not reported |
+| Detected measurements, XGBoost | 7.60 cm | 0.15 |
+| EfficientNet-B3 embeddings, ridge | 6.94 cm | 0.29 |
+| DINOv2 multi-view, shape and context, ridge | **5.53 cm** | **0.56** |
+
 In uncontrolled photos, the whole photograph helps most: validation-selected
 DINOv2 features improve on the species-mean baseline by 3.23 cm (paired 95% CI
 2.62–3.86), against 7.60 cm for the validation-selected model on detected
@@ -189,8 +200,9 @@ ruled out. This is an observational comparison, not a masking experiment.
 
 The explorer compares predictions with measured lengths by dataset, model,
 split, species, and individual image, so every reported MAE traces back to the
-per-image predictions that produced it. The code is public; the photos,
-labels, and checkpoints are not distributed, so the explorer runs locally.
+per-image predictions that produced it. The code is public; apart from the one
+photo at the top of this page, the photos, labels, and checkpoints are not
+distributed, so the explorer runs locally.
 These are offline results for the species and capture conditions in the data,
 not a general-purpose measuring tool.
 

@@ -19,13 +19,15 @@ metrics = [
   { value = "3 interfaces", label = "CLI, terminal chat and MCP server" },
 ]
 screenshot = "images/projects/muninn-card.png"
-screenshot_alt = "Muninn cover: 19 of 20 benchmark tasks passed, with linked Markdown notes and a terminal showing a pending edit."
+screenshot_alt = "Muninn cover: 19 of 20 benchmark tasks passed, over a set of linked Markdown notes."
 +++
 
 Muninn is an LLM agent that searches and edits a folder of Markdown notes, with
 no separate database. One Rust core serves a CLI, a terminal chat and an MCP
 server for Claude Code, Codex and other coding agents. I designed and built it;
 my own coding agents use it to read and file notes in my vault.
+
+{{ fig(name="muninn-replay", caption="A recording of the real terminal app on a demo vault. The model's replies are scripted; the search, diff, approval and save are Muninn's own.", replay=true) }}
 
 ## What I did
 
@@ -39,8 +41,6 @@ my own coding agents use it to read and file notes in my vault.
   session; capped memory at 3,000 characters for Claude Code's 4,096 limit.
 - Wrote 70 tests, including end-to-end runs of the real binary against a
   scripted model server in a temporary vault.
-
-{{ figure(src="/images/projects/muninn-running.png", alt="Muninn terminal interface showing its command list, keyboard shortcuts, notes panel, and message input", caption="The terminal interface on a demo vault, after setup.") }}
 
 ## Results and limits
 

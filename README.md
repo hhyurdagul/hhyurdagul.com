@@ -19,9 +19,13 @@ under about 300 words. `static/llms.txt` summarises the site for agents; update 
 headline result changes.
 Project pages carry inline figures: small HTML fragments in `figures/`, written with the
 site's own figure styles (see "Inline figures" in `static/css/main.css`) and placed in the
-text with `{{ fig(name="flexresolve-gate", caption="…") }}`. Each answers one question with
-real numbers and has at most one control. `extra.metrics` (three `{ value, label }`) puts the
-headline results under the page lede.
+text with `{{ fig(name="floodguard-stations", caption="…") }}`. Each answers one question with
+real numbers, or replays one case as a loop, right under a page's opening. Loops pass
+`replay=true` for the shared player, `figures/replay.js`: it plays only on screen, adds a pause
+button, and leaves the finished state on show under reduced motion. Muninn's loop is a video in
+`static/video/`, one per terminal width. `zola serve` does not watch `figures/`; restart it after
+an edit.
+`extra.metrics` (three `{ value, label }`) puts the headline results under the page lede.
 System diagrams are HTML, not images: `{{ pipeline(src="pipeline.toml") }}` renders the
 steps listed in a TOML file next to the page, so they follow the theme.
 Project cards and social previews use `extra.screenshot`, a cover

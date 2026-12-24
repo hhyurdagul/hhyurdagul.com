@@ -6,7 +6,7 @@ weight = 3
 
 [extra]
 short_title = "MetaTwin"
-card_description = "Road damage, markings and shop signs from 360° street imagery and LiDAR, matched to municipal records."
+card_description = "Road damage, markings and shop signs from 360° street imagery and LiDAR."
 status = "Pilot · Active R&D"
 role = "Senior ML Engineer · R&D Lead"
 showcase = false
@@ -17,7 +17,7 @@ metrics = [
   { value = "5 people", label = "ReMap partner team I lead" },
 ]
 screenshot = "images/projects/metatwin-card.png"
-screenshot_alt = "Illustrative street scene: LiDAR scan rings on the road, a detected crack, a road marking and two shop signs, with the signs' OCR text checked against a municipal registry."
+screenshot_alt = "Illustrative street scene: LiDAR scan rings on the road, a detected crack, a road marking and two shop signs, each outlined by a detection box."
 +++
 
 MetaTwin turns street-level 360° imagery and LiDAR scans into a city
@@ -25,6 +25,8 @@ inventory: road damage, road signs and markings, and shop and advertising signs
 checked against registry records. [Universal Software](https://www.uni-yaz.com)
 and ReMap build it for municipalities. I lead the AI side and the five-person
 ReMap partner team.
+
+{{ fig(name="metatwin-replay", caption="An illustration with invented signs, not Samsun imagery. Road finds go into the inventory; shop signs are read and checked against municipal records.", replay=true) }}
 
 ## What I did
 
@@ -39,8 +41,6 @@ ReMap partner team.
 - Presented the findings as corresponding author at IEEE ISAS 2026 (oral
   presentation, paper 229).
 
-{{ pipeline(src="pipeline.toml") }}
-
 ## Results and limits
 
 - Live: the AI pipeline runs on the Samsun municipal pilot.
@@ -53,6 +53,8 @@ ReMap partner team.
 <summary>Full write-up<small>What it extracts, the team, pilot status, the paper and what I took from it</small></summary>
 
 ## What MetaTwin does
+
+{{ pipeline(src="pipeline.toml") }}
 
 Municipalities keep track of their streets mostly through field surveys:
 people go out to see which roads are cracking, which signs and markings are

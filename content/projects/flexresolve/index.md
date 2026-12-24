@@ -8,7 +8,7 @@ aliases = ["/projects/mdsai/"]
 
 [extra]
 short_title = "FlexResolve"
-card_description = "Ticket routing, cited answers from a local fine-tuned model, and a sandboxed coding agent, live in 84 municipalities."
+card_description = "Ticket routing, cited answers and a coding agent, live in 84 municipalities."
 status = "Deployed · Active R&D"
 role = "Senior ML Engineer · R&D Lead"
 showcase = true
@@ -19,7 +19,7 @@ metrics = [
   { value = "76%", label = "expert preference over larger models" },
 ]
 screenshot = "images/projects/flexresolve-card.png"
-screenshot_alt = "FlexResolve cover: 24% → 7% tickets re-routed after their first assignment, over coloured ticket clusters and a cited draft card."
+screenshot_alt = "FlexResolve cover: 24% → 7% tickets re-routed after their first assignment, over coloured ticket clusters with a new ticket landing in one."
 +++
 
 FlexResolve (formerly MdsAI) is [Universal Software](https://www.uni-yaz.com)'s
@@ -29,6 +29,8 @@ used by 84 municipalities. It routes each ticket to its owner, answers usage
 questions from verified past cases on Universal's own servers, and sends bugs
 to a sandboxed coding agent. I architected it end to end and led the rollout
 team.
+
+{{ fig(name="flexresolve-replay", caption="An illustrative replay with an invented ticket and dummy personal data, not a recording. Bugs take this path; usage questions are answered from verified past cases.", replay=true) }}
 
 ## What I did
 
@@ -43,10 +45,6 @@ team.
 - Put personal-data masking in the coding agent's harness, so no unmasked
   personal data reaches Claude, GPT or Gemini; engineers review every pull
   request.
-
-{{ pipeline(src="pipeline.toml") }}
-
-{{ fig(name="flexresolve-gate", caption="Measured at 0.50, 0.60 and 0.70 only, on 1,236 answerable and 400 unanswerable questions. The 0.85 auto-resolve rule was set, not swept.") }}
 
 ## Results and limits
 
@@ -63,6 +61,8 @@ team.
 <summary>Full write-up<small>Data, routing, retrieval, drafting, the coding agent and every number behind the results</small></summary>
 
 ## How it works and my role
+
+{{ pipeline(src="pipeline.toml") }}
 
 FlexResolve routes each new ticket to the engineer who owns it and splits it
 by intent:
@@ -221,8 +221,6 @@ FlexCity codebase and opens a pull request.
 
 The agent never merges its own work; every change it proposes is reviewed
 before it reaches a municipality.
-
-{{ fig(name="flexresolve-masking", caption="An invented ticket: the ID is a test number, and the IBAN, phone and project code are dummies. Look at what survives masking: the neighbourhood, the form and the dropdown, which are what the agent needs to find the bug.") }}
 
 ## Keeping it current
 

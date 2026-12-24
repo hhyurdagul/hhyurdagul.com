@@ -285,15 +285,15 @@ a {
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(0.5rem, 2vw, 1rem);
-  margin-inline-start: auto;
+  /* Pulls the last link's padding out, so its text ends on the column edge. */
+  margin-inline: auto -0.625rem;
 }
 
 .primary-nav-link {
   display: flex;
   align-items: center;
-  min-width: 2.75rem;
   min-height: 2.75rem;
+  padding-inline: 0.625rem;
   color: var(--muted);
   font: 400 0.75rem/1.6 var(--font-mono);
   text-decoration-thickness: 1px;
@@ -574,8 +574,7 @@ body[data-section="home"] {
 
 /* ---------------------------------------------------------------- projects */
 
-/* The cover fills the card. The 5:3 frame crops the 4:3 covers from the top,
-   where each keeps its headline and motif. */
+/* The 5:3 cover fills the card. */
 .card {
   display: grid;
   align-content: start;
@@ -608,7 +607,6 @@ body[data-section="home"] {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
 
     @media (prefers-reduced-motion: no-preference) {
       transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -636,11 +634,6 @@ body[data-section="home"] {
 }
 
 .card-summary {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   color: var(--text-2);
   font-size: 0.875rem;
   line-height: 1.55;
@@ -764,7 +757,8 @@ body[data-section="home"] {
     font-size: 1.0625rem;
   }
 
-  & :is(h2, h3, h4) + * {
+  /* An h2 keeps its full margin even right after a heading with no body. */
+  & :is(h2, h3, h4) + :where(:not(h2)) {
     margin-top: 0.875rem;
   }
 
@@ -803,7 +797,7 @@ body[data-section="home"] {
     margin-inline: calc((100% - var(--fig-width)) / 2);
     margin-block: 2.5rem;
 
-    & > :not(figcaption) {
+    & > :not(figcaption, script) {
       padding: 1.25rem 1.375rem;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
@@ -946,72 +940,91 @@ body[data-section="home"] {
       }
     }
 
-    /* Big numbers that a control updates. */
-    & .readout {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-      gap: 0.75rem;
-
-      & > * {
-        display: grid;
-        gap: 0.125rem;
-        padding: 0.625rem 0.75rem;
-        border-left: 3px solid var(--c, var(--border-strong));
-        background: var(--inset);
-        border-radius: 0 0.375rem 0.375rem 0;
-      }
-
-      & b {
-        color: var(--text);
-        font: 500 1.25rem/1.2 var(--font-mono);
-        font-variant-numeric: tabular-nums;
-      }
-
-      & span {
-        color: var(--muted);
-        font-size: 0.75rem;
-      }
-    }
-
-    /* One control per figure: a segmented choice or a range input. */
-    & .fig-controls {
+    /* Looping figures: a title with the pause button beside it. */
+    & .replay-top {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
       align-items: center;
-      margin-top: 1rem;
-      color: var(--text-2);
-      font-size: 0.8125rem;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 2rem;
     }
 
-    & .seg {
-      display: inline-flex;
-      padding: 2px;
+    & .replay-toggle {
+      flex: none;
+      min-height: 2rem;
+      padding: 0 0.75rem;
       border: 1px solid var(--border-strong);
       border-radius: 999px;
+      background: none;
+      color: var(--text-2);
+      font: 500 0.75rem/1 var(--font-sans);
+      cursor: pointer;
 
-      & button {
-        padding: 0.25rem 0.75rem;
-        border: 0;
-        border-radius: 999px;
-        background: none;
-        color: var(--text-2);
-        font: 500 0.8125rem/1.4 var(--font-sans);
-        cursor: pointer;
-      }
-
-      & button[aria-pressed="true"] {
-        background: var(--text);
-        color: var(--bg);
+      &:hover {
+        color: var(--accent);
       }
     }
 
-    & input[type="range"] {
-      flex: 1 1 12rem;
-      accent-color: var(--accent);
+    /* A plot that stretches to any width: its SVG uses a 100 by 100 viewBox with
+       preserveAspectRatio="none", so strokes don't scale and labels are HTML. */
+    & .plot {
+      position: relative;
+      height: 12rem;
+      margin: 0.75rem 0.75rem 1.5rem 1.75rem;
+      border-bottom: 1px solid var(--border-strong);
+
+      & svg {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+
+      & :is(.line, .grid) {
+        vector-effect: non-scaling-stroke;
+      }
+
+      & .line {
+        stroke-width: 2.5;
+      }
+
+      & :is(.x, .y) {
+        position: absolute;
+        color: var(--muted);
+        font: 400 0.6875rem/1 var(--font-mono);
+      }
+
+      & .y {
+        right: 100%;
+        bottom: var(--at);
+        margin-right: 0.375rem;
+        translate: 0 50%;
+      }
+
+      & .x {
+        top: 100%;
+        left: var(--at);
+        margin-top: 0.5rem;
+        translate: -50% 0;
+      }
+
+      /* The replay's current point; hidden in the finished state. */
+      & .now {
+        position: absolute;
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 2px solid var(--panel);
+        border-radius: 50%;
+        background: var(--c-5);
+        translate: -50% -50%;
+        opacity: 0;
+      }
     }
 
-    /* Charts drawn as inline SVG with a viewBox; colours come from classes. */
+    & .anim .now {
+      opacity: 1;
+    }
+
+    /* Drawings are inline SVG with a viewBox; chart colours come from classes. */
     & svg {
       display: block;
       width: 100%;
@@ -1019,18 +1032,9 @@ body[data-section="home"] {
       overflow: visible;
     }
 
-    & .axis {
-      stroke: var(--border-strong);
-    }
-
     & .grid {
       stroke: var(--border);
       stroke-dasharray: 2 4;
-    }
-
-    & .tick {
-      fill: var(--muted);
-      font: 400 11px var(--font-mono);
     }
 
     & .line {
@@ -1044,26 +1048,6 @@ body[data-section="home"] {
     & .area {
       fill: var(--c, var(--c-1));
       fill-opacity: 0.12;
-    }
-
-    & .gate {
-      stroke: var(--c, var(--c-4));
-      stroke-dasharray: 4 4;
-    }
-
-    /* Text samples, e.g. a ticket before and after masking. */
-    & .sample {
-      padding: 0.75rem 0.875rem;
-      border-radius: 0.375rem;
-      background: var(--inset);
-      font: 400 0.8125rem/1.7 var(--font-mono);
-      white-space: pre-wrap;
-    }
-
-    & .hl {
-      padding: 0 0.2em;
-      border-radius: 0.2rem;
-      background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent);
     }
   }
 

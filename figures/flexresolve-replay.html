@@ -1,0 +1,146 @@
+<div>
+<style>
+  #fig-flexresolve-replay .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; overflow: hidden; }
+  #fig-flexresolve-replay .pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--inset);
+    transition: border-color 300ms, opacity 400ms;
+  }
+  #fig-flexresolve-replay .anim .pane:not(.seen) { opacity: 0.45; }
+  #fig-flexresolve-replay .pane.now { border-color: var(--accent); }
+  #fig-flexresolve-replay .review { grid-column: 1 / -1; }
+  #fig-flexresolve-replay .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; color: var(--muted); font-size: 0.75rem; }
+  #fig-flexresolve-replay .who b { color: var(--text); font-weight: 600; }
+  #fig-flexresolve-replay .msg { flex: 1; line-height: 1.7; }
+
+  /* Raw value and placeholder share one box, so masking never reflows the text. */
+  #fig-flexresolve-replay .pii { display: inline-grid; place-items: center; padding: 0 0.3em; border-radius: 0.25rem; background: color-mix(in srgb, var(--c-3) 22%, transparent); white-space: nowrap; transition: background-color 300ms; }
+  #fig-flexresolve-replay .pii > * { grid-area: 1 / 1; transition: opacity 250ms; }
+  #fig-flexresolve-replay .pii > .raw { opacity: 0; }
+  #fig-flexresolve-replay .pii > .ph { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; }
+  #fig-flexresolve-replay .anim .pii:not(.on) { background: color-mix(in srgb, var(--c-4) 18%, transparent); }
+  #fig-flexresolve-replay .anim .pii:not(.on) > .raw { opacity: 1; }
+  #fig-flexresolve-replay .anim .pii:not(.on) > .ph { opacity: 0; }
+
+  #fig-flexresolve-replay .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  #fig-flexresolve-replay .chip { padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--text); font-size: 0.75rem; }
+  #fig-flexresolve-replay .log { display: grid; gap: 0.5rem; font: 400 0.8125rem/1.45 var(--font-mono); }
+  #fig-flexresolve-replay .log > li { display: grid; grid-template-columns: 1.125rem 1fr; }
+  #fig-flexresolve-replay .log > li::before { content: "›"; color: var(--accent); }
+  #fig-flexresolve-replay .log > .pass::before { content: "✓"; color: var(--c-3); }
+  #fig-flexresolve-replay .pr { font-weight: 600; }
+  #fig-flexresolve-replay .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+  #fig-flexresolve-replay .act { position: relative; padding: 0.3125rem 0.75rem; border: 1px solid var(--border-strong); border-radius: 0.375rem; color: var(--text-2); }
+  #fig-flexresolve-replay .yes { border-color: var(--c-3); background: var(--c-3); color: var(--panel); font-weight: 600; transition: background-color 200ms, color 200ms, scale 120ms; }
+  #fig-flexresolve-replay .anim .yes:not(.on) { background: none; color: var(--text); }
+  #fig-flexresolve-replay .anim .yes.press { scale: 0.94; }
+  #fig-flexresolve-replay .cursor { position: absolute; left: 60%; top: 55%; width: 1.125rem; height: 1.125rem; fill: var(--text); stroke: var(--panel); stroke-width: 1.5; opacity: 0; }
+  #fig-flexresolve-replay .anim .cursor { translate: 9rem 2rem; transition: translate 700ms cubic-bezier(0.3, 0, 0.2, 1), opacity 200ms; }
+  #fig-flexresolve-replay .anim .cursor.on { translate: 0 0; opacity: 1; }
+  #fig-flexresolve-replay .done { color: var(--text); }
+
+  #fig-flexresolve-replay [data-s] { transition: opacity 300ms, translate 300ms; }
+  #fig-flexresolve-replay .anim [data-s]:not(.on) { opacity: 0; translate: 0 0.375rem; }
+  #fig-flexresolve-replay .anim .w:not(.typed) { opacity: 0; }
+  @media (max-width: 36rem) {
+    #fig-flexresolve-replay .stage { grid-template-columns: 1fr; }
+    /* One stage at a time, so the whole loop fits a phone screen. */
+    #fig-flexresolve-replay .stage.anim > .pane { grid-area: 1 / 1; }
+    #fig-flexresolve-replay .stage.anim > .pane:not(.now) { opacity: 0; }
+  }
+</style>
+<div class="replay-top">
+  <p class="fig-title">One bug ticket, from report to approved fix</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<div class="stage" role="img" aria-label="A clerk reports that Çamlık is missing from the neighbourhood dropdown on a permit form. The ticket is routed to the coding agent as a bug. The applicant's name, ID number and phone number and the clerk's name are replaced with placeholders. The agent finds the outdated list, adds the neighbourhood, and passes lint and tests. An engineer reviews the pull request in Microsoft Teams and approves it; it is merged and the ticket is closed.">
+  <div class="pane" data-pane="ticket">
+    <p class="who"><b>New ticket</b><span>FlexCity support</span></p>
+    <p class="msg">Since 1 March, Çamlık is missing from the Neighbourhood dropdown on the occupancy permit form. <span class="pii"><span class="raw">Elif Yılmaz</span><span class="ph">[NAME_1]</span></span> (ID <span class="pii"><span class="raw">10000000146</span><span class="ph">[TCKN_1]</span></span>) cannot submit. Call me on <span class="pii"><span class="raw">0500 000 00 00</span><span class="ph">[PHONE_1]</span></span>. <span class="pii"><span class="raw">Mehmet K.</span><span class="ph">[NAME_2]</span></span></p>
+    <p class="chips"><span class="chip" style="--c:var(--c-1)" data-s="route">Bug: to the coding agent</span><span class="chip" style="--c:var(--c-3)" data-s="masked">Personal data masked</span></p>
+  </div>
+  <div class="pane" data-pane="agent">
+    <p class="who"><b>Coding agent</b><span>Docker sandbox</span></p>
+    <ul class="log">
+      <li data-s="log">Open the occupancy permit form</li>
+      <li data-s="log">Neighbourhood list predates the 1 March boundary change</li>
+      <li data-s="log">Add Çamlık to the list</li>
+      <li class="pass" data-s="log">Lint passed</li>
+      <li class="pass" data-s="log">Tests passed</li>
+    </ul>
+  </div>
+  <div class="pane review" data-pane="review">
+    <p class="who"><b>Assigned engineer</b><span>Microsoft Teams</span></p>
+    <p class="pr" data-s="pr">Pull request: add Çamlık to the neighbourhood list</p>
+    <div class="acts" data-s="pr"><span class="act yes">Approve<svg class="cursor" viewBox="0 0 16 16"><path d="M2 1l11 7-5 1-2.5 5z"/></svg></span><span class="act">Request revisions</span><span class="act">Reject</span></div>
+    <p class="done" data-s="done">Merged. Ticket closed with a summary.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const stage = root.querySelector('.stage');
+  const all = (s) => [...stage.querySelectorAll(s)];
+
+  // Wrap the message's plain words so they can be typed out.
+  const msg = stage.querySelector('.msg');
+  for (const node of [...msg.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE) { node.classList.add('w'); continue; }
+    node.replaceWith(...node.textContent.split(/(\s+)/).filter(Boolean).map((t) => {
+      if (!t.trim()) return t;
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.textContent = t;
+      return w;
+    }));
+  }
+
+  // `typed` reveals a word; `on` shows a later step, or masks an identifier.
+  const words = all('.w'), pii = all('.pii');
+  const on = (el) => el.classList.add('on');
+  const show = (s) => () => all(`[data-s="${s}"]`).forEach(on);
+  const focus = (p) => all('.pane').forEach((el) => {
+    el.classList.toggle('now', el.dataset.pane === p);
+    if (el.dataset.pane === p) el.classList.add('seen');
+  });
+  const yes = stage.querySelector('.yes'), cursor = stage.querySelector('.cursor');
+
+  const reset = () => {
+    stage.classList.add('anim');
+    all('.on, .typed, .seen').forEach((el) => el.classList.remove('on', 'typed', 'seen'));
+    focus('ticket');
+  };
+  // [wait before the step in ms, step]
+  const steps = [
+    [0, reset],
+    ...words.map((w, i) => [i ? 70 : 500, () => w.classList.add('typed')]),
+    [700, show('route')],
+    ...pii.map((p, i) => [i ? 400 : 900, () => on(p)]),
+    [500, show('masked')],
+    [900, () => focus('agent')],
+    ...all('[data-s="log"]').map((li, i) => [i ? 900 : 300, () => on(li)]),
+    [900, () => { focus('review'); show('pr')(); }],
+    [900, () => on(cursor)],
+    [1000, () => yes.classList.add('press')],
+    [150, () => { yes.classList.remove('press'); on(yes); }],
+    [500, show('done')],
+    [4500, () => {}],
+  ];
+
+  let length = 0;
+  const due = steps.map(([wait]) => (length += wait));
+  let at = 0, last = 0;
+  replay(root, length, (t) => {
+    if (t < last) at = 0; // looped
+    last = t;
+    while (at < steps.length && t >= due[at]) steps[at++][1]();
+  });
+})();
+</script>
+</div>

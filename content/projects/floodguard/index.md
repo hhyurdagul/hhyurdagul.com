@@ -29,6 +29,8 @@ discharge run in three warning systems: Türkiye's national TATUS, İSKİ's İTE
 in Istanbul, and Kocaeli İSU. I lead the AI side end to end, with a team of
 five.
 
+{{ fig(name="floodguard-replay", caption="Real backtests of the production model: hourly flow, forecast at 00:00 with observed rainfall. Two selected events, each the best of two or three variants.", replay=true) }}
+
 ## What I did
 
 - Shipped an attention seq2seq model that reads 168 hours of discharge and
@@ -41,8 +43,6 @@ five.
   persistence at three of four scored GRU stations (best: 27.6% vs 44.3%).
 - Made every completed run write predictions, metrics, plots, model and
   manifest to a report, so weak baselines stay visible.
-
-{{ fig(name="floodguard-events", caption="The production attention seq2seq, issued at 00:00 for the next 24 hours with observed rainfall. Selected events, each the best of two or three variants.") }}
 
 ## Results and limits
 
@@ -128,9 +128,10 @@ about an hour late and underestimated the peak fourfold.
 The figure traces hourly discharge on each event day from the published
 figures in the Teus repository's `results/experiments.pdf`: one forecast per
 event, issued at the start of the day for the next 24 hours with that day's
-observed rainfall as input. The MAPEs are the published scores; re-scoring the
-traced lines gives 8.6% and 47.5%. D22A114's threshold is drawn at an
-illustrative ≈25 m³/s: any level from 21.2 to 34.5 m³/s selects the same nine
+observed rainfall as input. The published thresholded MAPEs are 8.8% at
+D22A114 and 47% at D08A084 (R² over the day: 0.90 and 0.27); re-scoring the
+traced lines gives 8.6% and 47.5%. For D22A114 that takes a threshold of about
+25 m³/s: any level from 21.2 to 34.5 m³/s selects the same nine
 hours. D08A084's 1.12 m³/s is inferred, because re-scoring at it reproduces
 the published score. These are selected events, not a campaign-wide score.
 

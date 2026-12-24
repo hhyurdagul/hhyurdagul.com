@@ -1,0 +1,69 @@
+<div>
+<style>
+  #fig-fishometry-replay .photo { position: relative; margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--inset); overflow: hidden; }
+  #fig-fishometry-replay .photo img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; }
+  #fig-fishometry-replay .photo svg { position: absolute; inset: 0; height: 100%; }
+  /* Each layer is what one model gets to see. */
+  #fig-fishometry-replay .layer { opacity: 0; transition: opacity 500ms; }
+  #fig-fishometry-replay [data-step="species"] .species,
+  #fig-fishometry-replay [data-step="box"] .box,
+  #fig-fishometry-replay [data-step="shape"] .shape,
+  #fig-fishometry-replay :is([data-step="intro"], [data-step="photo"], [data-step="done"]) .full,
+  #fig-fishometry-replay [data-step="done"] .measure { opacity: 1; }
+  #fig-fishometry-replay .species { fill: var(--muted); font: 500 64px var(--font-serif); }
+  #fig-fishometry-replay :is(.box, .shape) { fill: none; stroke: var(--c-1); stroke-width: 6; stroke-linejoin: round; }
+  #fig-fishometry-replay .shape polygon { fill: var(--c-1); fill-opacity: 0.16; }
+  #fig-fishometry-replay .shape rect { stroke: var(--c-5); }
+  #fig-fishometry-replay .measure path { fill: none; stroke: #fff; stroke-width: 7; }
+  #fig-fishometry-replay .measure rect { fill: #fff; }
+  #fig-fishometry-replay .measure text { fill: #1E2A25; font: 700 40px var(--font-sans); }
+  #fig-fishometry-replay .bars { margin-top: 1.125rem; }
+  #fig-fishometry-replay .bar-track > i { height: 0.875rem; }
+  #fig-fishometry-replay .bar-mark { border-left: 3px solid var(--panel); }
+  #fig-fishometry-replay .bars > li > *,
+  #fig-fishometry-replay .bar-mark { transition: opacity 300ms; }
+  #fig-fishometry-replay .bars > li:not(.on) > :not(.bar-label) { opacity: 0; }
+  #fig-fishometry-replay .bars > li:not(.on) .bar-track > i { width: 0; }
+  #fig-fishometry-replay .bars > li:not(.on) .bar-label { opacity: 0.5; }
+  #fig-fishometry-replay .say { margin-top: 0.875rem; font-size: 0.875rem; transition: opacity 300ms; }
+  #fig-fishometry-replay .stage:not([data-step="done"]) :is(.bar-mark, .say) { opacity: 0; }
+</style>
+<div class="replay-top">
+  <p class="fig-title">How long is this cod?</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<div class="stage" data-step="done">
+  <div class="photo" role="img" aria-label="An angler's photo of a cod lying on pebbles, shown in turn as each model sees it: only the word cod, then the box around the fish, then its outline with the head and tail marked, then the whole photo. Last, a line from snout to tail gives the measured length, 38 cm.">
+    <img class="layer full" src="/images/projects/fishometry-cod.webp" alt="" width="1320" height="703" loading="lazy" decoding="async">
+    <svg viewBox="0 0 1000 533">
+      <text class="layer species" x="500" y="286" text-anchor="middle">“It’s a cod.”</text>
+      <g class="layer box"><rect x="60" y="96" width="922" height="350" rx="5"/></g>
+      <g class="layer shape"><polygon points="59,334 60,344 74,353 97,358 120,359 126,362 112,375 108,384 108,393 114,397 143,399 172,406 216,407 236,398 248,397 269,387 290,382 310,381 326,377 342,378 346,382 354,412 368,432 376,438 380,438 381,435 374,425 372,392 367,382 368,379 411,376 428,371 436,371 459,363 483,358 491,354 522,349 535,340 541,340 559,352 585,376 597,382 608,392 616,392 622,395 637,392 651,381 670,356 693,335 697,328 704,323 710,315 710,309 703,303 704,301 725,301 742,315 750,328 774,353 795,367 804,366 808,353 808,345 813,342 815,334 820,327 831,317 832,314 826,304 826,300 831,299 848,305 875,328 911,351 926,354 942,365 964,375 975,375 979,370 970,349 970,338 966,330 965,315 961,306 955,300 961,288 962,269 966,260 965,250 937,249 880,254 857,259 843,258 795,238 791,234 783,233 760,220 767,216 779,220 783,210 787,211 787,221 794,219 796,211 789,205 796,201 799,192 803,193 806,200 803,204 803,217 809,218 814,213 818,218 821,217 822,213 818,208 816,211 813,210 815,204 806,186 807,165 804,161 783,167 781,170 767,175 764,179 759,180 753,187 743,190 741,193 729,198 725,203 717,207 699,207 689,203 646,198 623,191 617,187 605,186 589,180 564,178 560,174 527,171 525,169 531,162 531,159 525,157 519,165 510,167 508,170 483,173 468,171 462,168 455,170 450,169 447,166 452,162 451,158 446,161 447,166 444,169 435,166 437,160 435,155 427,156 424,159 416,154 408,159 401,155 393,159 386,154 389,150 386,146 389,142 385,140 383,133 383,125 390,124 389,118 384,119 380,126 370,133 368,143 361,150 362,157 338,179 329,181 325,185 315,185 287,193 284,196 277,197 268,202 259,203 238,211 231,217 222,218 195,233 188,234 176,242 157,249 138,264 128,267 110,280 101,291 89,301 84,309 61,329"/><rect x="56" y="186" width="283" height="222" rx="5"/><rect x="852" y="244" width="131" height="135" rx="5"/></g>
+      <g class="layer measure"><path d="M56 470v40M983 470v40M56 490H983"/><rect x="439" y="462" width="160" height="56" rx="12"/><text x="519" y="504" text-anchor="middle">38 cm</text></g>
+    </svg>
+  </div>
+  <ul class="bars" style="--max:52">
+    <li class="on"><span class="bar-label"><b>Only the species</b><small>average error 8.76 cm</small></span><span class="bar-track"><i style="--v:46.7;--c:var(--c-2)"></i><span class="bar-mark" style="--at:38"></span></span><span class="bar-value">46.7 cm</span></li>
+    <li class="on"><span class="bar-label"><b>Its box</b><small>average error 8.23 cm</small></span><span class="bar-track"><i style="--v:48.1;--c:var(--c-2)"></i><span class="bar-mark" style="--at:38"></span></span><span class="bar-value">48.1 cm</span></li>
+    <li class="on"><span class="bar-label"><b>Shape, landmarks, depth</b><small>average error 7.60 cm</small></span><span class="bar-track"><i style="--v:47.3;--c:var(--c-2)"></i><span class="bar-mark" style="--at:38"></span></span><span class="bar-value">47.3 cm</span></li>
+    <li class="on"><span class="bar-label"><b>The whole photo</b><small>average error 5.53 cm</small></span><span class="bar-track"><i style="--v:42.6"></i><span class="bar-mark" style="--at:38"></span></span><span class="bar-value">42.6 cm</span></li>
+  </ul>
+  <p class="say"><b>Measured: 38 cm</b>, the cut in each bar. The whole photo gets closest, 4.6 cm too long.</p>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const stage = root.querySelector('.stage');
+  const rows = [...stage.querySelectorAll('.bars > li')];
+  // What is on show, for how many ms. Each of the four views ends in a guess.
+  const STEPS = [['intro', 2200], ['species', 2400], ['box', 2400], ['shape', 2800], ['photo', 2600], ['done', 5500]];
+  const GUESS = 800;
+  let length = 0;
+  const scenes = STEPS.map(([name, ms]) => { const at = length; length += ms; return { name, at }; });
+  replay(root, length, (t) => {
+    stage.dataset.step = scenes.findLast((s) => t >= s.at).name;
+    rows.forEach((li, i) => li.classList.toggle('on', t > scenes[i + 1].at + GUESS));
+  });
+})();
+</script>
+</div>

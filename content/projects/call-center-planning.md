@@ -27,6 +27,8 @@ and turns them into the agents each weekday hour needs. As a freelance ML
 consultant I built it end to end on ikas's data; it has been in production
 since January 2026.
 
+{{ fig(name="call-center-planning-replay", caption="A simulated hour, not ikas's records: 39 calls averaging about 414 s, picked because it lands near the long-run model, 80% answered in time with 7 agents and 91% with 8.", replay=true) }}
+
 ## What I did
 
 - Built two CatBoost models, one for calls per hour and one for average
@@ -40,8 +42,6 @@ since January 2026.
 - Delivered weekly revenue and three product-line demand forecasts from
   TensorFlow SimpleRNN models in a second FastAPI service.
 
-{{ fig(name="call-center-planning-erlang", caption="Modeled, for one busy hour. The engine staffs 8 agents; a forecast 6 calls short would staff 7, leaving 80% answered within 15 s.") }}
-
 ## Results and limits
 
 - Handling-time MAE was 29–49% below copying last week; call-volume MAE was
@@ -50,8 +50,6 @@ since January 2026.
   are modeled, and no observed service level or savings is claimed.
 - Agent counts are net simultaneous capacity, not a roster: no shrinkage or
   breaks, and forecasts enter staffing with no uncertainty buffer.
-
-{{ fig(name="call-center-planning-error", caption="MAE over the 45 weekday hours (09:00–17:00) of each held-out week, scored from the saved model bundles.") }}
 
 <details class="writeup">
 <summary>Full write-up<small>Models, the full error table, Erlang C staffing, interfaces and every limit</small></summary>
@@ -127,12 +125,14 @@ result. A separate threshold (default 30 s) yields the modeled share of callers
 waiting longer than that, which the API labels abandonment; it does not set the
 staffing target or impose a hard maximum on waiting.
 
-The figure above runs the engine's Erlang C for one busy hour: 39 calls at
+The replay at the top of the page plays out one busy hour: 39 calls at
 414 s handling time (4.49 erlangs), typical of 12:00–16:00 in the April test
 week. The engine staffs 8 agents, with 91% answered within 15 s. A forecast 6
 calls short, about one hourly MAE, staffs 7, and the real calls then get 80%
-answered within 15 s against the 85% target. That is an illustration, not an
-observed incident.
+answered within 15 s against the 85% target. Simulating 4,000 random hours with
+the same load gives 80.3% and 90.8%, in line with Erlang C. The replay shows a
+single simulated hour, chosen to land near those averages (79% and 90%); it is
+an illustration, not an observed incident.
 
 Telephone lines carry calls in talk and in queue; Erlang B sizes them so fewer
 than 1 in 1,000 calls find every line busy. The library also includes extended

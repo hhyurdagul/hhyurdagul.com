@@ -4,4 +4,5 @@ description = "Notes on machine learning, software, and things learned along the
 template = "writing.html"
 page_template = "writing-page.html"
 sort_by = "date"
+generate_feeds = true
 +++

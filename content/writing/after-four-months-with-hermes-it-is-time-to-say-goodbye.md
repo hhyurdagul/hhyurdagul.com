@@ -1,7 +1,7 @@
 +++
 title = "After Four Months With Hermes It Is Time to Say Goodbye"
 description = "Four months of living with Hermes on a $5 VPS: what worked, what got heavy, and what I want from an always-on agent."
-date = 2026-11-12
+date = 2026-11-15
 aliases = ["/writing/after-billion-tokens-it-is-time-to-say-goodbye-to-hermes/"]
 
 [extra]
@@ -9,7 +9,7 @@ cover = "images/writing/after-four-months-with-hermes.png"
 cover_alt = "Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills"
 +++
 
-{{ figure(src="/images/writing/after-four-months-with-hermes.png", alt="Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills") }}
+{{ figure(src="/images/writing/after-four-months-with-hermes.png", alt="Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills", eager=true) }}
 
 Only AI usage here: Hey agent, please introduce some headings to this text, and do not ever and ever change anything. Thanks. 
 
@@ -31,7 +31,7 @@ The Hetzner box is 2 vCPU / ~4 GB machine. `hermes-gateway` runs as a user syste
 
 ## The Job Search
 
-At the time, I was applying for some work, and let me tell you, Hermes was immense help at tracking my applications, preparing me for interviews, creating some questions that may be asked, and helped me through everything there. At every interview I was just recording the interview, transcribing and giving it to Hermes, and it was magically organizing everything, he even created a skill it was something like `job-inquiry-help` skill, and it was amazing. 
+At the time, I was applying for some work, and let me tell you, Hermes was immense help at tracking my applications, preparing me for interviews, creating some questions that may be asked, and helped me through everything there. At every interview I was just recording the interview (with consent), transcribing and giving it to Hermes, and it was magically organizing everything, he even created a skill it was something like `job-inquiry-help` skill, and it was amazing. 
 
 ## My Wife's Hermes
 

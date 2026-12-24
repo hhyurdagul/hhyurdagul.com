@@ -1,0 +1,70 @@
+<div>
+<style>
+  #fig-metatwin-replay .street { margin-top: 0.75rem; border-radius: 0.5rem; background: #14202A; overflow: hidden; }
+  #fig-metatwin-replay .sign { fill: #1F2B34; font: 700 22px var(--font-sans); letter-spacing: 0.04em; }
+  #fig-metatwin-replay .lidar { fill: none; stroke: #6FE3C1; stroke-width: 3; stroke-linecap: round; }
+  #fig-metatwin-replay .hit { fill: var(--c); fill-opacity: 0.14; stroke: var(--c); stroke-width: 4; transform-box: fill-box; transform-origin: center; transition: opacity 200ms, scale 300ms; }
+  #fig-metatwin-replay .anim .hit:not(.on) { opacity: 0; scale: 1.25; }
+  #fig-metatwin-replay .beam { opacity: 0; }
+  #fig-metatwin-replay .anim .beam.on { opacity: 1; }
+  #fig-metatwin-replay .found { margin-top: 0.75rem; }
+  #fig-metatwin-replay .found > li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-block: 0.375rem; border-bottom: 1px solid var(--border); font-size: 0.8125rem; transition: opacity 300ms; }
+  #fig-metatwin-replay .found b { font-weight: 600; }
+  #fig-metatwin-replay .found span span { color: var(--text-2); }
+  #fig-metatwin-replay .found em { flex: none; padding: 0.0625rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, transparent); font-style: normal; transition: opacity 300ms; }
+  #fig-metatwin-replay .found .ok { --c: var(--c-3); }
+  #fig-metatwin-replay .found .flag { --c: var(--c-4); font-weight: 600; }
+  #fig-metatwin-replay .anim .found > li:not(.on),
+  #fig-metatwin-replay .anim .found > li:not(.checked) em { opacity: 0; }
+</style>
+<div class="replay-top">
+  <p class="fig-title">One pass down the street becomes an inventory</p>
+  <button class="replay-toggle" type="button" hidden>Pause</button>
+</div>
+<div class="stage">
+  <div class="street">
+    <svg viewBox="0 0 640 290" role="img" aria-label="An illustrated street. A scan sweeps across it and outlines, in turn, a pharmacy sign, a crack in the road, an arrow painted on the road and a hairdresser's sign.">
+      <defs><clipPath id="mt-seen"><rect class="seen" width="640" height="290"/></clipPath></defs>
+      <rect x="-6" y="62" width="96" height="116" fill="#2A3A46"/><path d="M6 74h9v12h-9zM27 74h9v12h-9zM48 74h9v12h-9zM69 74h9v12h-9zM6 98h9v12h-9zM27 98h9v12h-9zM48 98h9v12h-9zM69 98h9v12h-9zM6 122h9v12h-9zM27 122h9v12h-9zM48 122h9v12h-9zM69 122h9v12h-9zM6 146h9v12h-9zM27 146h9v12h-9zM48 146h9v12h-9zM69 146h9v12h-9z" fill="#5B7383" fill-opacity=".6"/><rect x="94" y="84" width="120" height="94" fill="#334654"/><path d="M106 96h9v12h-9zM127 96h9v12h-9zM148 96h9v12h-9zM169 96h9v12h-9zM190 96h9v12h-9z" fill="#5B7383" fill-opacity=".6"/><rect x="218" y="48" width="88" height="130" fill="#24323D"/><path d="M230 60h9v12h-9zM251 60h9v12h-9zM272 60h9v12h-9zM230 84h9v12h-9zM251 84h9v12h-9zM272 84h9v12h-9zM230 108h9v12h-9zM251 108h9v12h-9zM272 108h9v12h-9zM230 132h9v12h-9zM251 132h9v12h-9zM272 132h9v12h-9z" fill="#5B7383" fill-opacity=".6"/><rect x="310" y="74" width="112" height="104" fill="#2F414E"/><path d="M322 86h9v12h-9zM343 86h9v12h-9zM364 86h9v12h-9zM385 86h9v12h-9zM406 86h9v12h-9zM322 110h9v12h-9zM343 110h9v12h-9zM364 110h9v12h-9zM385 110h9v12h-9zM406 110h9v12h-9zM322 134h9v12h-9zM343 134h9v12h-9zM364 134h9v12h-9zM385 134h9v12h-9zM406 134h9v12h-9z" fill="#5B7383" fill-opacity=".6"/><rect x="426" y="90" width="132" height="88" fill="#3A4D5B"/><path d="M438 102h9v12h-9zM459 102h9v12h-9zM480 102h9v12h-9zM501 102h9v12h-9zM522 102h9v12h-9zM543 102h9v12h-9z" fill="#5B7383" fill-opacity=".6"/><rect x="562" y="56" width="90" height="122" fill="#2A3A46"/><path d="M574 68h9v12h-9zM595 68h9v12h-9zM616 68h9v12h-9zM637 68h9v12h-9zM574 92h9v12h-9zM595 92h9v12h-9zM616 92h9v12h-9zM637 92h9v12h-9zM574 116h9v12h-9zM595 116h9v12h-9zM616 116h9v12h-9zM637 116h9v12h-9zM574 140h9v12h-9zM595 140h9v12h-9zM616 140h9v12h-9zM637 140h9v12h-9z" fill="#5B7383" fill-opacity=".6"/>
+      <rect y="178" width="640" height="112" fill="#26313A"/><path d="M-160 290H800L380 178H260Z" fill="#35414B"/>
+      <path d="M318 188h4l1 14h-6zM316 214h8l2 20h-12zM313 250h14l3 34h-20z" fill="#E8E4D8"/>
+      <path d="M150 262l16-14 14 7 18-17 20 8 16-13" fill="none" stroke="#10171C" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M422 268v-28h-13l22-24 22 24h-13v28z" fill="#E8E4D8"/>
+      <rect x="102" y="126" width="104" height="32" rx="3" fill="#EFE9DB"/><text x="154" y="149" text-anchor="middle" class="sign">ECZANE</text><rect x="436" y="126" width="112" height="32" rx="3" fill="#EFE9DB"/><text x="492" y="149" text-anchor="middle" class="sign">KUAFÖR</text>
+      <path class="lidar" clip-path="url(#mt-seen)" d="M17 63h.01M9 63h.01M0 59h.01M71 64h.01M67 62h.01M21 64h.01M11 63h.01M83 63h.01M74 63h.01M13 59h.01M24 60h.01M76 60h.01M78 64h.01M113 83h.01M99 87h.01M100 83h.01M158 83h.01M151 81h.01M117 88h.01M144 85h.01M127 86h.01M137 84h.01M161 83h.01M203 84h.01M121 84h.01M186 83h.01M134 83h.01M115 84h.01M178 84h.01M202 86h.01M94 174h.01M95 175h.01M94 157h.01M92 142h.01M95 161h.01M94 126h.01M95 97h.01M92 115h.01M96 85h.01M222 49h.01M250 50h.01M244 51h.01M255 50h.01M236 48h.01M233 48h.01M278 48h.01M261 48h.01M240 49h.01M265 48h.01M286 44h.01M260 50h.01M218 53h.01M219 103h.01M218 156h.01M220 113h.01M219 80h.01M218 75h.01M218 66h.01M220 55h.01M219 177h.01M355 73h.01M411 72h.01M393 72h.01M365 75h.01M408 75h.01M411 75h.01M384 73h.01M400 72h.01M369 72h.01M383 74h.01M413 73h.01M417 78h.01M418 76h.01M385 77h.01M324 75h.01M418 74h.01M310 91h.01M309 152h.01M309 170h.01M310 170h.01M310 75h.01M310 158h.01M310 155h.01M311 165h.01M309 95h.01M515 88h.01M528 93h.01M488 90h.01M431 90h.01M504 87h.01M506 90h.01M444 88h.01M495 92h.01M427 91h.01M437 88h.01M498 88h.01M467 92h.01M457 86h.01M439 90h.01M441 88h.01M494 88h.01M483 92h.01M435 88h.01M426 117h.01M426 164h.01M424 105h.01M427 167h.01M426 133h.01M427 120h.01M424 153h.01M425 90h.01M426 133h.01M626 58h.01M606 57h.01M638 57h.01M594 56h.01M618 52h.01M623 55h.01M604 57h.01M633 55h.01M575 55h.01M631 55h.01M563 72h.01M562 155h.01M562 78h.01M563 126h.01M561 99h.01M562 105h.01M562 170h.01M563 96h.01M563 93h.01M164 296h.01M171 292h.01M179 288h.01M188 285h.01M197 282h.01M207 279h.01M217 276h.01M228 274h.01M239 271h.01M251 270h.01M263 268h.01M276 267h.01M288 266h.01M301 265h.01M314 265h.01M326 265h.01M339 265h.01M352 266h.01M364 267h.01M377 268h.01M389 270h.01M401 271h.01M412 274h.01M423 276h.01M433 279h.01M443 282h.01M452 285h.01M461 288h.01M469 292h.01M476 296h.01M80 292h.01M88 286h.01M97 281h.01M108 275h.01M119 270h.01M131 265h.01M144 261h.01M158 257h.01M173 253h.01M189 249h.01M205 246h.01M222 244h.01M239 242h.01M256 240h.01M274 238h.01M293 238h.01M311 237h.01M329 237h.01M347 238h.01M366 238h.01M384 240h.01M401 242h.01M418 244h.01M435 246h.01M451 249h.01M467 253h.01M482 257h.01M496 261h.01M509 265h.01M521 270h.01M532 275h.01M543 281h.01M552 286h.01M560 292h.01M3 270h.01M16 263h.01M30 255h.01M45 248h.01M62 242h.01M80 236h.01M99 230h.01M119 225h.01M141 220h.01M163 216h.01M186 212h.01M209 209h.01M233 207h.01M258 205h.01M283 204h.01M307 203h.01M333 203h.01M357 204h.01M382 205h.01M407 207h.01M431 209h.01M454 212h.01M477 216h.01M499 220h.01M521 225h.01M541 230h.01M560 236h.01M578 242h.01M595 248h.01M610 255h.01M624 263h.01M637 270h.01M4 206h.01M29 198h.01M56 191h.01M84 185h.01M556 185h.01M584 191h.01M611 198h.01M636 206h.01"/>
+      <rect class="hit" data-hit="0" x="96" y="120" width="116" height="44" rx="4" style="--c:#C79BFF"/><rect class="hit" data-hit="1" x="138" y="224" width="108" height="48" rx="4" style="--c:#F2994A"/><rect class="hit" data-hit="2" x="400" y="208" width="62" height="68" rx="4" style="--c:#56CCF2"/><rect class="hit" data-hit="3" x="430" y="120" width="124" height="44" rx="4" style="--c:#C79BFF"/>
+      <g class="beam"><rect x="-60" width="60" height="290" fill="#6FE3C1" fill-opacity="0.12"/><rect x="-3" width="3" height="290" fill="#6FE3C1"/></g>
+    </svg>
+  </div>
+  <ul class="found">
+    <li><span><b>Shop sign</b> <span>ECZANE, a pharmacy</span></span><em class="ok">In the registry</em></li>
+    <li><span><b>Road damage</b> <span>crack</span></span><em class="ok">Logged</em></li>
+    <li><span><b>Road marking</b> <span>arrow</span></span><em class="ok">Logged</em></li>
+    <li><span><b>Shop sign</b> <span>KUAFÖR, a hairdresser</span></span><em class="flag">No record: flagged</em></li>
+  </ul>
+</div>
+<script>
+(() => {
+  const root = document.currentScript.closest('.fig');
+  const stage = root.querySelector('.stage');
+  const seen = stage.querySelector('.seen'), beam = stage.querySelector('.beam');
+  const rows = [...stage.querySelectorAll('.found > li')];
+  // Each find appears when the beam has passed its right edge.
+  const hits = [...stage.querySelectorAll('.hit')].map((el) => ({ el, x: el.x.baseVal.value + el.width.baseVal.value }));
+  const WIDTH = 640, SWEEP = 7500, CHECK = 700, HOLD = 4500;
+  replay(root, SWEEP + HOLD, (t) => {
+    stage.classList.add('anim');
+    const x = Math.min(t / SWEEP, 1) * WIDTH;
+    seen.setAttribute('width', x);
+    beam.setAttribute('transform', `translate(${x})`);
+    beam.classList.toggle('on', t < SWEEP);
+    hits.forEach((hit, i) => {
+      const at = hit.x / WIDTH * SWEEP;
+      hit.el.classList.toggle('on', t > at);
+      rows[i].classList.toggle('on', t > at);
+      rows[i].classList.toggle('checked', t > at + CHECK);
+    });
+  });
+})();
+</script>
+</div>
