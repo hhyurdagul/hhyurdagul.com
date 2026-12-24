@@ -6,11 +6,14 @@ updated = 2026-12-08
 weight = 2
 
 [extra]
+group = "Products"
+hue = 245
+replay = "floodguard-replay"
+replay_caption = "Real backtests of the production model: hourly flow, forecast at 00:00 with observed rainfall. Two selected events, each the best of two or three variants."
 short_title = "FloodGuard"
 card_description = "River-discharge forecasts running in a national and two city flood warning systems."
 status = "Deployed · Active R&D"
 role = "Senior ML Engineer · R&D Lead"
-showcase = true
 repo_url = "https://github.com/hhyurdagul/Teus"
 product_url = "https://www.via-su.com/tr/floodguard/"
 stack = ["Python", "PyTorch", "NeuralForecast", "StatsForecast", "scikit-learn", "Polars", "FastAPI"]
@@ -28,8 +31,6 @@ forecasting and early-warning platform. Its AI forecasts of hourly river
 discharge run in three warning systems: Türkiye's national TATUS, İSKİ's İTEUS
 in Istanbul, and Kocaeli İSU. I lead the AI side end to end, with a team of
 five.
-
-{{ fig(name="floodguard-replay", caption="Real backtests of the production model: hourly flow, forecast at 00:00 with observed rainfall. Two selected events, each the best of two or three variants.", replay=true) }}
 
 ## What I did
 

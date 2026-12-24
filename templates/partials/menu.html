@@ -1,0 +1,27 @@
+<a class="identity" href="{{ home_url }}">
+  {% set avatar = resize_image(path="images/avatar.webp", width=216, height=216, op="fill", format="webp", quality=85) %}
+  <img src="{{ avatar.url }}" alt="" width="{{ avatar.width }}" height="{{ avatar.height }}">
+  <b>{{ config.extra.author }}</b>
+  <span>{{ trans(key="tagline", lang=lang) }}</span>
+</a>
+<div class="tree">
+  <ul>
+    <li><a class="leaf" href="{{ home_url }}"{% if is_home %} aria-current="page"{% endif %}>Home</a></li>
+    <li><a class="leaf" href="{{ cv_page.permalink }}"{% if page and page.permalink == cv_page.permalink %} aria-current="page"{% endif %}>CV</a></li>
+  </ul>
+  {% for group in ["Products", "Independent", "Research"] %}
+  <p>{{ group }}</p>
+  <ul>
+    {% for item in projects_section.pages | filter(attribute="extra.group", value=group) %}
+    <li><a class="leaf" href="{{ item.permalink }}"{% if page and page.permalink == item.permalink %} aria-current="page"{% endif %}><i class="chip-mark" style="--hue:{{ item.extra.hue }}"></i>{{ item.extra.short_title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p>Writing</p>
+  <ul>
+    {% for item in writing_section.pages %}
+    <li><a class="leaf" href="{{ item.permalink }}"{% if page and page.permalink == item.permalink %} aria-current="page"{% endif %}><span>{{ item.title }}</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
+<p class="social"><a href="{{ config.extra.email }}">Email</a><a href="{{ config.extra.github }}">GitHub</a><a href="{{ config.extra.linkedin }}">LinkedIn</a><a href="{{ config.extra.x }}">X</a></p>

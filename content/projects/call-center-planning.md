@@ -3,14 +3,17 @@ title = "Call Center Planning — From Forecasts to Staffing"
 description = "Hourly call and handling-time forecasts turned into agent counts with Erlang C for ikas; handling-time error is 29–49% below copying last week."
 date = 2026-10-15
 updated = 2026-12-08
-weight = 7
+weight = 5
 
 [extra]
+group = "Products"
+hue = 318
+replay = "call-center-planning-replay"
+replay_caption = "A simulated hour, not ikas's records: 39 calls averaging about 414 s, picked because it lands near the long-run model, 80% answered in time with 7 agents and 91% with 8."
 short_title = "Call Center Planning"
 card_description = "Call-volume and handling-time forecasts turned into hourly agent counts with Erlang C."
 status = "Deployed"
 role = "Freelance ML Consultant"
-showcase = false
 stack = ["Python", "FastAPI", "CatBoost", "TensorFlow", "Polars", "Pydantic", "Tkinter", "Streamlit"]
 metrics = [
   { value = "29–49%", label = "lower handling-time MAE than copying last week" },
@@ -26,8 +29,6 @@ call-center team at [ikas](https://ikas.com/), a Turkish e-commerce platform,
 and turns them into the agents each weekday hour needs. As a freelance ML
 consultant I built it end to end on ikas's data; it has been in production
 since January 2026.
-
-{{ fig(name="call-center-planning-replay", caption="A simulated hour, not ikas's records: 39 calls averaging about 414 s, picked because it lands near the long-run model, 80% answered in time with 7 agents and 91% with 8.", replay=true) }}
 
 ## What I did
 

@@ -1,17 +1,20 @@
 {% extends "base.html" %}
+{% import "macros/ui.html" as ui %}
 
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock title %}
 {% block description %}{{ page.description | default(value=config.description) }}{% endblock description %}
 {% block ogtitle %}{{ config.extra.author }} — CV{% endblock ogtitle %}
 {% block ogdesc %}{{ page.description | default(value=config.description) }}{% endblock ogdesc %}
 
+{#- The CV: contact details come first here, then links to its sections. #}
 {% block content %}
-<article{% if is_project %} class="project-page"{% elif is_writing %} class="post"{% endif %}>
-  <div class="prose">
-    {#- Wide tables scroll inside a keyboard-focusable, named region; the table keeps its table semantics. #}
-    {{ page.content | replace(from="<table>", to='<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>') | replace(from="</table>", to="</table></div>") | safe }}
-  </div>
-  {% block page_footer %}{% endblock page_footer %}
-</article>
+<h1>{{ config.extra.author }}</h1>
+<p class="lede">{{ page.extra.subtitle }}</p>
+<p class="meta">Updated {{ page.extra.updated }}</p>
+{% include "partials/contact.html" %}
+<nav class="sections" aria-label="On this page">
+  <ul>{% for h in page.toc %}<li><a href="{{ h.permalink }}">{{ h.title }}</a></li>{% endfor %}</ul>
+</nav>
+{{ ui::prose(item=page) }}
 {% endblock content %}
-
+{% block contact %}{% endblock contact %}

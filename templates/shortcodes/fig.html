@@ -1,14 +1,8 @@
 {#- Inline figure from figures/<name>.html, written in the page's own styles
     (see "inline figures" in main.css). A figure script is a classic <script>
     that finds its root with document.currentScript.closest(".fig").
-    `replay=true` inlines the loop player, figures/replay.js, before it.
-    Usage: {{ fig(name="flexresolve-replay", caption="…", replay=true) }} -#}
+    Usage: {{ fig(name="floodguard-stations", caption="…") }} -#}
 <figure class="fig" id="fig-{{ name }}">
-{%- if replay %}
-<script>
-{{ load_data(path="figures/replay.js", format="plain") | safe }}
-</script>
-{%- endif %}
 {{ load_data(path="figures/" ~ name ~ ".html", format="plain") | safe }}
 {%- if caption %}
 <figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>

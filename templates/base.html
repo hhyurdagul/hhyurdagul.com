@@ -9,8 +9,8 @@
   <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
   <meta name="author" content="{{ config.extra.author }}">
   {% block robots %}{% endblock robots %}
-  <meta name="theme-color" content="#F5EDE3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1A1715" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FBFBFA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131414" media="(prefers-color-scheme: dark)">
   {#- Undefined on the 404 page, which has no address of its own. #}
   {% if current_url %}<link rel="canonical" href="{{ current_url }}">{% endif %}
   <meta property="og:site_name" content="{{ config.title }}">
@@ -25,14 +25,14 @@
   <meta property="og:image:alt" content="{{ config.extra.author }} — {{ trans(key='role', lang=lang) }}">
   {% endblock ogimage %}
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="{{ get_url(path='fonts/inter-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ get_url(path='fonts/instrument-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ get_url(path='css/main.css', cachebust=true) }}">
   <link rel="icon" type="image/svg+xml" href="{{ get_url(path='favicon.svg', cachebust=true) }}">
   <link rel="apple-touch-icon" href="{{ get_url(path='apple-touch-icon.png') }}">
   <link rel="alternate" type="application/atom+xml" title="Writing · {{ config.title }}" href="{{ get_url(path='writing/atom.xml') }}">
   {% block head_extra %}{% endblock head_extra %}
-  {#- Hold first paint, and so the view-transition snapshot, until the header with the title is parsed. #}
-  <link rel="expect" href="#directory" blocking="render">
+  {#- Hold first paint, and so the view-transition snapshot, until the menu, last in the page, is parsed. #}
+  <link rel="expect" href="#menu" blocking="render">
   {#- Prefetch same-site pages on hover/pointerdown. Prefetch, not prerender: a
       prerendered page would run count.js and record views nobody made. #}
   <script type="speculationrules">
@@ -46,31 +46,47 @@
           crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   {%- endif %}
 </head>
-<body data-section="{% if section and section.path == '/' %}home{% elif section or page %}page{% else %}404{% endif %}">
+<body>
   {% set is_home = section and section.path == "/" %}
+  {% set home_url = get_url(path='/', lang=lang) %}
   {% set cv_page = get_page(path="cv.md", lang=lang) %}
   {% set projects_section = get_section(path="projects/_index.md", lang=lang) %}
-  {% set is_project = (section and section.path == projects_section.path) or (page and "projects/_index.md" in page.ancestors) %}
   {% set writing_section = get_section(path="writing/_index.md", lang=lang) %}
-  {% set is_writing = (section and section.path == writing_section.path) or (page and "writing/_index.md" in page.ancestors) %}
 
   <a class="skip-link" href="#content">Skip to content</a>
-  <div class="shell">
-    {#- Every link opens a complete static page; CSS handles page transitions. #}
-    <header class="sheet">
-      <div id="directory" class="sheet-body">
-        {% include "partials/directory.html" %}
-      </div>
-    </header>
-
-    <div id="reader" class="reader">
-      <main id="content" class="content" tabindex="-1">
-        {% block content %}{% endblock content %}
-      </main>
-      <footer class="reader-foot">
-        <span>&copy; {{ now() | date(format="%Y") }} {{ config.extra.author }}</span>
-      </footer>
-    </div>
+  <header class="topbar">
+    <a href="{{ home_url }}"><b>{{ config.extra.author }}</b><span>{{ trans(key="tagline", lang=lang) }}</span></a>
+    <a class="menu-link" href="#menu">Menu</a>
+  </header>
+  <div class="layout">
+    <main id="content" class="page{% if is_home %} intro{% endif %}" tabindex="-1">
+      {% block content %}{% endblock content %}
+      {% block contact %}{% include "partials/contact.html" %}{% endblock contact %}
+    </main>
+    <nav id="menu" class="side" aria-label="Site">
+      {% include "partials/menu.html" %}
+    </nav>
   </div>
+  <script>
+  // On small screens the menu follows the page; with scripts it opens over it.
+  {
+    const root = document.documentElement;
+    const link = document.querySelector('.menu-link');
+    const content = document.getElementById('content');
+    const set = (open) => {
+      root.classList.toggle('menu-open', open);
+      link.setAttribute('aria-expanded', open);
+      link.textContent = open ? 'Close' : 'Menu';
+      content.inert = open;
+    };
+    root.classList.add('js');
+    set(false);
+    link.addEventListener('click', (event) => { event.preventDefault(); set(!content.inert); });
+    addEventListener('keydown', (event) => { if (event.key === 'Escape') set(false); });
+    // Back and forward restore the page as it was left; a wider window has no menu link.
+    addEventListener('pagehide', () => set(false));
+    matchMedia('(width > 52rem)').addEventListener('change', () => set(false));
+  }
+  </script>
 </body>
 </html>

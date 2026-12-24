@@ -1,0 +1,46 @@
+{#- The parts pages share: Markdown body, headline results, project loops, list entries. #}
+
+{#- Wide tables scroll inside a keyboard-focusable, named region; the table keeps its table semantics. #}
+{% macro prose(item) %}
+<div class="prose">
+{{ item.content | replace(from="<table>", to='<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>') | replace(from="</table>", to="</table></div>") | safe }}
+</div>
+{% endmacro prose %}
+
+{% macro metrics(items) %}
+<dl class="metrics">
+  {% for m in items %}<div><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd></div>{% endfor %}
+</dl>
+{% endmacro metrics %}
+
+{#- A project's loop, figures/<extra.replay>.html, with the shared player before it. #}
+{% macro replay(item) %}
+<figure class="fig replay" id="fig-{{ item.extra.replay }}">
+<script>
+{{ load_data(path="figures/replay.js", format="plain") | safe }}
+</script>
+{{ load_data(path="figures/" ~ item.extra.replay ~ ".html", format="plain") | safe }}
+<figcaption>{{ item.extra.replay_caption }}</figcaption>
+</figure>
+{% endmacro replay %}
+
+{% macro project(item) %}
+{% set result = item.extra.metrics | first %}
+<li>
+  <a class="project" href="{{ item.permalink }}">
+    <span><b><i class="chip-mark" style="--hue:{{ item.extra.hue }}"></i>{{ item.extra.short_title }}</b>{{ item.extra.card_description }}</span>
+    <span class="project-result"><b>{{ result.value }}</b>{{ result.label }}</span>
+  </a>
+</li>
+{% endmacro project %}
+
+{% macro post(item) %}
+{% set cover = resize_image(path=item.extra.cover, width=1000, height=600, op="fill", format="webp", quality=84) %}
+<li>
+  <a class="post" href="{{ item.permalink }}">
+    <img src="{{ cover.url }}" alt="" width="{{ cover.width }}" height="{{ cover.height }}" decoding="async">
+    <b>{{ item.title }}</b>
+    <span>{{ item.description }}</span>
+  </a>
+</li>
+{% endmacro post %}

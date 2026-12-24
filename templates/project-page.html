@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% import "macros/ui.html" as ui %}
 
 {% block ogtitle %}{{ page.title }}{% endblock ogtitle %}
 
@@ -35,15 +36,24 @@
 </script>
 {% endblock head_extra %}
 
-{% block page_footer %}
-<footer class="page-foot">
-  <dl class="rows facts">
-    {% if page.extra.status %}<div class="row"><dt>Status</dt><dd>{{ page.extra.status }}</dd></div>{% endif %}
-    {% if page.extra.role %}<div class="row"><dt>Role</dt><dd>{{ page.extra.role }}</dd></div>{% endif %}
-    {% if page.extra.stack %}<div class="row"><dt>Stack</dt><dd>{{ page.extra.stack | join(sep=", ") }}</dd></div>{% endif %}
-    {% if page.date %}<div class="row"><dt>Written up</dt><dd><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%b %Y") }}</time>{% if page.updated %}, updated <time datetime="{{ page.updated | date(format='%Y-%m-%d') }}">{{ page.updated | date(format="%b %Y") }}</time>{% endif %}</dd></div>{% endif %}
-    {% if page.extra.repo_url %}<div class="row"><dt>Source</dt><dd><a href="{{ page.extra.repo_url }}">{{ page.extra.repo_url | replace(from="https://", to="") }}</a></dd></div>{% endif %}
-    {% if page.extra.product_url %}<div class="row"><dt>Product</dt><dd><a href="{{ page.extra.product_url }}">{{ page.extra.product_url | replace(from="https://", to="") }}</a></dd></div>{% endif %}
+{% block content %}
+<article>
+  {{ ui::replay(item=page) }}
+  <h1>{{ page.extra.short_title }}</h1>
+  <p class="lede">{{ page.description }}</p>
+  <ul class="meta">
+    <li>{{ page.extra.role }}</li>
+    <li>{{ page.extra.status }}</li>
+    {% if page.extra.repo_url %}<li><a href="{{ page.extra.repo_url }}">Source code</a></li>{% endif %}
+    {% if page.extra.dataset_url %}<li><a href="{{ page.extra.dataset_url }}">Dataset</a></li>{% endif %}
+    {% if page.extra.product_url %}<li><a href="{{ page.extra.product_url }}">Product site</a></li>{% endif %}
+  </ul>
+  {{ ui::metrics(items=page.extra.metrics) }}
+  {{ ui::prose(item=page) }}
+  <dl class="facts">
+    <div><dt>Built with</dt><dd>{{ page.extra.stack | join(sep=", ") }}</dd></div>
+    <div><dt>Written up</dt><dd><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %Y") }}</time>{% if page.updated %}, updated <time datetime="{{ page.updated | date(format='%Y-%m-%d') }}">{{ page.updated | date(format="%B %Y") }}</time>{% endif %}</dd></div>
   </dl>
-</footer>
-{% endblock page_footer %}
+</article>
+{% endblock content %}
+{% block contact %}{% include "partials/contact.html" %}{% endblock contact %}

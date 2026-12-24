@@ -7,11 +7,14 @@ weight = 1
 aliases = ["/projects/mdsai/"]
 
 [extra]
+group = "Products"
+hue = 292
+replay = "flexresolve-replay"
+replay_caption = "An illustrative replay with an invented ticket and dummy personal data, not a recording. Bugs take this path; usage questions are answered from verified past cases."
 short_title = "FlexResolve"
 card_description = "Ticket routing, cited answers and a coding agent, live in 84 municipalities."
 status = "Deployed · Active R&D"
 role = "Senior ML Engineer · R&D Lead"
-showcase = true
 stack = ["Python", "Polars", "EmbeddingGemma", "Sentence Transformers", "UMAP + HDBSCAN", "BERTopic", "LightGBM / XGBoost", "scikit-learn", "Gemma 3 12B (QLoRA)", "vLLM (FP8)", "Claude, GPT and Gemini coding agents", "Docker", "CI/CD", "Azure", "Microsoft Teams"]
 metrics = [
   { value = "24% → 7%", label = "tickets re-routed after first assignment" },
@@ -29,8 +32,6 @@ used by 84 municipalities. It routes each ticket to its owner, answers usage
 questions from verified past cases on Universal's own servers, and sends bugs
 to a sandboxed coding agent. I architected it end to end and led the rollout
 team.
-
-{{ fig(name="flexresolve-replay", caption="An illustrative replay with an invented ticket and dummy personal data, not a recording. Bugs take this path; usage questions are answered from verified past cases.", replay=true) }}
 
 ## What I did
 

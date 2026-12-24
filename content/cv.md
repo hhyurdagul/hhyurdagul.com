@@ -3,7 +3,7 @@ title = "CV"
 description = "My experience as a machine learning engineer and R&D lead, along with my skills and education."
 
 [extra]
-subtitle = "Machine learning engineer and R&D lead"
+subtitle = "I'm an ML engineer and R&D lead. I architect AI products end to end, and lead the people who build them."
 updated = "December 2026"
 +++
 

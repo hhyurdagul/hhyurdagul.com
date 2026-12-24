@@ -3,4 +3,7 @@
 {% block title %}404 · {{ config.title }}{% endblock title %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock robots %}
 
-{% block content %}{% endblock content %}
+{% block content %}
+<h1>Page not found</h1>
+<p class="lede">There’s no page at this address. Try the menu, or start from the <a href="{{ home_url }}">homepage</a>.</p>
+{% endblock content %}

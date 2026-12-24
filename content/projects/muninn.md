@@ -3,15 +3,18 @@ title = "Muninn — An Agent for Markdown Notes"
 description = "A Rust LLM agent that searches and edits a Markdown vault from the terminal or over MCP, passing 19 of 20 benchmark tasks driven by a coding agent."
 date = 2026-10-14
 updated = 2026-12-08
-weight = 4
+weight = 6
 
 [extra]
+group = "Independent"
+hue = 160
+replay = "muninn-replay"
+replay_caption = "A recording of the real terminal app on a demo vault. The model's replies are scripted; the search, diff, approval and save are Muninn's own."
 short_title = "Muninn"
 card_description = "An LLM librarian for Markdown notes, from the terminal or inside a coding agent."
 status = "Active development"
 role = "Designer and developer"
 repo_url = "https://github.com/hhyurdagul/muninn"
-showcase = true
 stack = ["Rust", "Tokio", "Ratatui", "MCP", "OpenAI-compatible APIs", "Anthropic API", "Markdown"]
 metrics = [
   { value = "19 of 20", label = "benchmark tasks passed over MCP" },
@@ -26,8 +29,6 @@ Muninn is an LLM agent that searches and edits a folder of Markdown notes, with
 no separate database. One Rust core serves a CLI, a terminal chat and an MCP
 server for Claude Code, Codex and other coding agents. I designed and built it;
 my own coding agents use it to read and file notes in my vault.
-
-{{ fig(name="muninn-replay", caption="A recording of the real terminal app on a demo vault. The model's replies are scripted; the search, diff, approval and save are Muninn's own.", replay=true) }}
 
 ## What I did
 

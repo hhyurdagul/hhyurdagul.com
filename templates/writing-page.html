@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% import "macros/ui.html" as ui %}
 
 {% block ogtitle %}{{ page.title }} · {{ config.title }}{% endblock ogtitle %}
 {% block ogtype %}article{% endblock ogtype %}
@@ -14,3 +15,15 @@
 {{ super() }}
 {% endif %}
 {% endblock ogimage %}
+
+{% block content %}
+{% set cover = resize_image(path=page.extra.cover, width=1728, height=864, op="fill", format="webp", quality=84) %}
+<article>
+  <img class="cover" src="{{ cover.url }}" alt="{{ page.extra.cover_alt }}" width="{{ cover.width }}" height="{{ cover.height }}" fetchpriority="high">
+  <h1>{{ page.title }}</h1>
+  <p class="meta"><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%d %B %Y") }}</time> · {{ page.reading_time }} min read</p>
+  {% if page.extra.music %}{% include "partials/soundtrack.html" %}{% endif %}
+  {{ ui::prose(item=page) }}
+</article>
+{% endblock content %}
+{% block contact %}{% include "partials/contact.html" %}{% endblock contact %}

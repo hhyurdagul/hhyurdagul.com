@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "macros/directory.html" as dir %}
+{% import "macros/ui.html" as ui %}
 
 {% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
 {% block description %}{{ section.description }}{% endblock description %}
@@ -7,9 +7,9 @@
 {% block ogdesc %}{{ section.description }}{% endblock ogdesc %}
 
 {% block content %}
-<h2 class="visually-hidden">All projects</h2>
-<ul class="card-grid">
-  {#- Two columns at the reading width: the first two rows show in a desktop first viewport. #}
-  {% for item in section.pages %}{% if loop.first %}{% set priority = "high" %}{% elif loop.index <= 4 %}{% set priority = "eager" %}{% else %}{% set priority = "lazy" %}{% endif %}{{ dir::card(project=item, priority=priority) }}{% endfor %}
+<h1>{{ section.title }}</h1>
+<p class="lede">Everything I’ve architected, led or built that I can show.</p>
+<ul class="projects">
+  {% for item in section.pages %}{{ ui::project(item=item) }}{% endfor %}
 </ul>
 {% endblock content %}

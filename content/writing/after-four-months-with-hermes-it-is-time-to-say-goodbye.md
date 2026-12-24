@@ -9,8 +9,6 @@ cover = "images/writing/after-four-months-with-hermes.png"
 cover_alt = "Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills"
 +++
 
-{{ figure(src="/images/writing/after-four-months-with-hermes.png", alt="Illustration of a girl and a small sleeping robot wrapped in a blanket under an autumn tree, watching the sun set over the hills", eager=true) }}
-
 Only AI usage here: Hey agent, please introduce some headings to this text, and do not ever and ever change anything. Thanks. 
 
 (Yes I have written em dashes by hand)

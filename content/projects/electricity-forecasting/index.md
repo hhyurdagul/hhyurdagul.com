@@ -3,14 +3,17 @@ title = "Electricity Forecasting — The Turkish Grid"
 description = "Zero-shot TimesFM beat the official Turkish day-ahead plan on ordinary hours (2.39% vs 2.92% MAPE) but lost overall (3.47% vs 3.13%) because of holiday errors."
 date = 2026-09-07
 updated = 2026-12-08
-weight = 6
+weight = 4
 
 [extra]
+group = "Products"
+hue = 268
+replay = "electricity-replay"
+replay_caption = "Four days of the backtest, 21–24 April 2026, in GWh per hour; percentages are each day's MAPE. Over all 1,824 hours the plan is ahead, 3.13% to 3.47%."
 short_title = "Electricity Forecasting"
 card_description = "Zero-shot TimesFM against the official day-ahead plan for the Turkish grid."
 status = "Deployed"
 role = "Senior ML Engineer · R&D Lead"
-showcase = false
 repo_url = "https://github.com/hhyurdagul/epias-demand-forecast"
 stack = ["Python", "Polars", "Streamlit", "TimesFM 2.5", "PyTorch", "Parquet", "uv"]
 screenshot = "images/projects/electricity-forecasting-card.png"
@@ -27,8 +30,6 @@ it forecasts Turkish hourly electricity demand with zero-shot TimesFM and scores
 the forecasts against the official day-ahead load plan that TEİAŞ makes and
 EPİAŞ publishes (the EPİAŞ plan). I built it end to end; it runs on Universal's
 on-premises machines.
-
-{{ fig(name="electricity-replay", caption="Four days of the backtest, 21–24 April 2026, in GWh per hour; percentages are each day's MAPE. Over all 1,824 hours the plan is ahead, 3.13% to 3.47%.", replay=true) }}
 
 ## What I did
 

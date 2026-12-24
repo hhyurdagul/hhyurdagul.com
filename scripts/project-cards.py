@@ -1,4 +1,4 @@
-"""Render the project card covers (1200x720 PNG, one per project).
+"""Render the project social previews (1200x720 PNG, one per project).
 
 Writes static/images/projects/<slug>-card.png for every project, or only for the
 slugs given as arguments:
@@ -7,9 +7,8 @@ slugs given as arguments:
     nix run .#project-cards -- floodguard muninn  # just these
 
 Every card shares one layout: a dark background in the project's own tone, a
-Source Serif headline (a real result from the case study), a one-line Inter
-subline and one abstract motif in the lower half. The home page shows covers
-about 250px wide, so the motifs carry no labels. The motifs are illustrations:
+large headline (a real result from the case study), a one-line
+subline and one abstract motif in the lower half. The motifs are illustrations:
 nothing in them is client imagery, and no chart-like shape carries axes or values.
 Run from the repository root.
 """
@@ -46,14 +45,13 @@ def face(family, stem, weight):
 
 
 BASE_CSS = (
-    face("Source Serif 4", "source-serif-4-{}-opsz-normal.woff2", "200 900")
-    + face("Inter", "inter-{}-opsz-normal.woff2", "100 900")
+    face("Instrument Sans", "instrument-sans-{}.woff2", "400 700")
     + f"""
 html,body{{margin:0;width:{W}px;height:{H}px;overflow:hidden;background:var(--bg)}}
 .art{{position:absolute;inset:0}}
 .text{{position:absolute;left:64px;top:56px;color:var(--ink);white-space:nowrap}}
-h1{{margin:0;font:600 150px/1 "Source Serif 4",serif;letter-spacing:-0.02em}}
-.sub{{margin-top:20px;font:400 48px/1.25 "Inter",sans-serif;color:var(--sub)}}
+h1{{margin:0;font:600 136px/1.05 "Instrument Sans",sans-serif;letter-spacing:-0.045em}}
+.sub{{margin-top:20px;font:400 48px/1.25 "Instrument Sans",sans-serif;color:var(--sub)}}
 """
 )
 
@@ -172,7 +170,7 @@ def metatwin():
         sx, sy, sw = x + 10, horizon - 64, w - 20
         parts.append(f'<rect x="{sx}" y="{sy}" width="{sw}" height="30" rx="3" fill="#E8E4D8"/>'
                      f'<text x="{sx + sw / 2}" y="{sy + 22}" text-anchor="middle" '
-                     f'style="font:700 19px Inter,sans-serif;fill:#1F2B34;letter-spacing:.06em">{text}</text>')
+                     f'style="font:700 19px Instrument Sans,sans-serif;fill:#1F2B34;letter-spacing:.06em">{text}</text>')
         parts.append(box(sx - 6, sy - 6, sw + 12, 42, sign))
     parts.append(box(318, 608, 160, 76, damage) + box(738, 578, 96, 124, marking) + "</svg>")
     return Card(
@@ -256,6 +254,62 @@ def muninn():
         headline="19 of 20",
         subline="benchmark tasks passed over MCP",
         bg="#0E1510", ink=("#F1F6EF", "#C3D6C6"),
+        art="".join(parts))
+
+
+# ---------------------------------------------------------------- Skald
+
+def skald():
+    """An app window drawn from plain shapes, with one row picked out."""
+    line, pick = "#3A2B33", "#FF8A8A"
+    parts = [svg_open(glow("#3A1D26", "#160E12", cx="70%")), f'<rect width="{W}" height="{H}" fill="url(#glow)"/>',
+             f'<rect x="64" y="330" width="1072" height="460" rx="22" fill="#1D1519" stroke="{line}" stroke-width="3"/>',
+             f'<line x1="330" y1="330" x2="330" y2="{H}" stroke="{line}" stroke-width="3"/>']
+    for i, w in enumerate((150, 118, 168, 132, 150)):
+        y = 372 + i * 66
+        parts.append(f'<rect x="96" y="{y}" width="36" height="36" rx="8" fill="{("#E07A5F", "#5B8DEF", "#D99A2B", "#33A391", "#8B7CF6")[i]}"/>'
+                     f'<rect x="150" y="{y + 11}" width="{w - 10}" height="14" rx="7" fill="#EBDDE2" fill-opacity="{0.9 if i == 2 else 0.35}"/>')
+    for i, (a, b) in enumerate((("#FFB169", "#D9485F"), ("#6FE3C1", "#1F7A8C"), ("#B79CFF", "#5B3FC4"))):
+        x = 372 + i * 252
+        parts.append(f'<defs><linearGradient id="c{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/>'
+                     f'<stop offset="1" stop-color="{b}"/></linearGradient></defs>'
+                     f'<rect x="{x}" y="372" width="224" height="224" rx="18" fill="url(#c{i})"/>'
+                     f'<rect x="{x}" y="620" width="160" height="16" rx="8" fill="#EBDDE2" fill-opacity="0.75"/>'
+                     f'<rect x="{x}" y="652" width="110" height="12" rx="6" fill="#EBDDE2" fill-opacity="0.35"/>')
+    parts.append(f'<rect x="612" y="360" width="248" height="248" rx="26" fill="none" stroke="{pick}" stroke-width="6"/>'
+                 '<path d="M770 520 l0 74 l20 -18 l14 32 l17 -8 l-14 -31 l27 -3 z" fill="#ffffff" stroke="#160E12" stroke-width="5" stroke-linejoin="round"/></svg>')
+    return Card(
+        headline="8 MB",
+        subline="a whole music player, no browser inside",
+        bg="#160E12", ink=("#FBF1F3", "#DDC3CB"),
+        art="".join(parts))
+
+
+# ---------------------------------------------------------------- Yazman
+
+def yazman():
+    """A sound wave over its three transcripts, two of which agree."""
+    green = "#A9D66B"
+    rnd = random.Random(4)
+    parts = [svg_open(glow("#26331A", "#10150C", cx="30%")), f'<rect width="{W}" height="{H}" fill="url(#glow)"/>']
+    for i in range(54):
+        x = 72 + i * 20
+        h = 12 + 104 * abs(math.sin(i / 5.2)) * (0.45 + 0.55 * rnd.random())
+        parts.append(f'<rect x="{x}" y="{406 - h / 2:.1f}" width="9" height="{h:.1f}" rx="4.5" fill="{green}"/>')
+    words = (118, 186, 92, 148, 210)
+    for row, agrees in enumerate((False, True, True)):
+        y, x = 528 + row * 58, 136
+        mark = (f'<path d="M76 {y + 13} l11 12 l22 -26" fill="none" stroke="{green}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+                if agrees else f'<circle cx="92" cy="{y + 12}" r="6" fill="#E9F0DF" fill-opacity="0.45"/>')
+        parts.append(mark)
+        for w in words if agrees else (118, 122, 230, 70, 160):
+            parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="8" fill="#E9F0DF" fill-opacity="{0.9 if agrees else 0.28}"/>')
+            x += w + 18
+    parts.append("</svg>")
+    return Card(
+        headline="3,860 hours",
+        subline="of Turkish speech with checked transcripts",
+        bg="#10150C", ink=("#F5F9EE", "#CBD8B8"),
         art="".join(parts))
 
 
@@ -402,6 +456,8 @@ CARDS = {
     "floodguard": floodguard,
     "metatwin": metatwin,
     "muninn": muninn,
+    "skald": skald,
+    "yazman": yazman,
     "fishometry": fishometry,
     "electricity-forecasting": electricity_forecasting,
     "call-center-planning": call_center_planning,
@@ -429,11 +485,8 @@ def main(slugs):
             source.write_text(document(CARDS[slug]()))
             page.goto(source.as_uri())
             page.evaluate("document.fonts.ready")
-            missing = page.evaluate(
-                "['Source Serif 4', 'Inter']"
-                ".filter(f => !document.fonts.check(`16px '${f}'`))")
-            if missing:
-                raise SystemExit(f"{slug}: fonts did not load: {missing}")
+            if not page.evaluate("document.fonts.check(\"16px 'Instrument Sans'\")"):
+                raise SystemExit(f"{slug}: Instrument Sans did not load")
             target = OUT / f"{slug}-card.png"
             page.screenshot(path=str(target))
             print(f"rendered {target.relative_to(ROOT)}")

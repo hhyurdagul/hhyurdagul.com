@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "macros/directory.html" as dir %}
+{% import "macros/ui.html" as ui %}
 
 {% block title %}{{ config.extra.author }} — {{ trans(key="role", lang=lang) }}{% endblock title %}
 {% block ogtitle %}{{ config.extra.author }} — {{ trans(key="role", lang=lang) }}{% endblock ogtitle %}
@@ -14,7 +14,7 @@
   "name": {{ config.extra.author | json_encode | safe }},
   "jobTitle": {{ trans(key="role", lang=lang) | json_encode | safe }},
   "url": {{ config.base_url | json_encode | safe }},
-  "image": {{ get_url(path=config.extra.og_image) | json_encode | safe }},
+  "image": {{ get_url(path="images/avatar.webp") | json_encode | safe }},
   "worksFor": { "@type": "Organization", "name": "Universal Software" },
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "Çukurova University" },
   "sameAs": [{{ config.extra.github | json_encode | safe }}, {{ config.extra.linkedin | json_encode | safe }}, {{ config.extra.x | json_encode | safe }}]
@@ -23,24 +23,7 @@
 {% endblock head_extra %}
 
 {% block content %}
-{% set projects = projects_section.pages | filter(attribute="extra.showcase", value=true) %}
-{% if projects %}
-<section class="sheet-section" aria-labelledby="projects-heading">
-  <h2 id="projects-heading"><a href="{{ projects_section.permalink }}" aria-label="All projects"><span>Projects</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a></h2>
-  <ul class="card-strip">
-    {% for item in projects %}{{ dir::card(project=item, summary=false) }}{% endfor %}
-  </ul>
-</section>
-{% endif %}
-
-{% set writings = writing_section.pages | slice(end=3) %}
-
-{% if writings %}
-<section class="sheet-section" aria-labelledby="writing-heading">
-  <h2 id="writing-heading"><a href="{{ writing_section.permalink }}" aria-label="All writing"><span>Writing</span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a></h2>
-  <ul class="rows">
-    {% for item in writings %}{{ dir::article_row(item=item) }}{% endfor %}
-  </ul>
-</section>
-{% endif %}
+<h1>{{ section.extra.headline }}</h1>
+<p class="lede">{{ section.extra.intro }}</p>
+{{ ui::metrics(items=section.extra.metrics) }}
 {% endblock content %}

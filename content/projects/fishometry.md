@@ -3,14 +3,17 @@ title = "Fishometry — Fish Length From a Photo"
 description = "Fish length from one angler photo plus its recorded species, without depth sensors or camera calibration: 5.53 cm mean error on 348 held-out photos, 36.9% below the species mean."
 date = 2026-01-13
 updated = 2026-12-08
-weight = 5
+weight = 9
 
 [extra]
+group = "Research"
+hue = 218
+replay = "fishometry-replay"
+replay_caption = "One of the 348 held-out test photos, with each model's real guess; it was picked because the errors are near average. Every model is told the species."
 short_title = "Fishometry"
 card_description = "Fish length from one angler photo and its species, with no calibration."
 status = "Completed · Thesis defended"
 role = "Researcher (MSc thesis)"
-showcase = false
 repo_url = "https://github.com/hhyurdagul/fishometry"
 stack = ["Python", "PyTorch", "YOLO11", "Segment Anything", "Depth Anything V2", "DINOv2", "Nemotron 3 Nano Omni", "XGBoost", "scikit-learn", "Polars", "Streamlit"]
 metrics = [
@@ -27,8 +30,6 @@ angler photo and the species in the catch record, without depth sensors or
 camera calibration. Catch lengths feed fisheries stock assessment and size
 limits, but angler photos do not show them. The photos and labels were already
 collected; I did all the modeling and evaluation.
-
-{{ fig(name="fishometry-replay", caption="One of the 348 held-out test photos, with each model's real guess; it was picked because the errors are near average. Every model is told the species.", replay=true) }}
 
 ## What I did
 

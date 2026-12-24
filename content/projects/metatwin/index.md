@@ -5,15 +5,18 @@ date = 2026-12-08
 weight = 3
 
 [extra]
+group = "Products"
+hue = 195
+replay = "metatwin-replay"
+replay_caption = "An illustration with invented signs, not Samsun imagery. Road finds go into the inventory; shop signs are read and checked against municipal records."
 short_title = "MetaTwin"
 card_description = "Road damage, markings and shop signs from 360° street imagery and LiDAR."
 status = "Pilot · Active R&D"
 role = "Senior ML Engineer · R&D Lead"
-showcase = false
 stack = ["Python", "PyTorch", "YOLO", "Segment Anything (SAM 2.1, SAM 3.1)", "Grounding DINO", "Turkish OCR", "LiDAR point clouds", "360° panoramas", "Geospatial matching"]
 metrics = [
-  { value = "Samsun", label = "municipal pilot with the AI pipeline live" },
   { value = "3 asset types", label = "road damage, signs and markings, shop signs" },
+  { value = "Samsun", label = "municipal pilot with the AI pipeline live" },
   { value = "5 people", label = "ReMap partner team I lead" },
 ]
 screenshot = "images/projects/metatwin-card.png"
@@ -25,8 +28,6 @@ inventory: road damage, road signs and markings, and shop and advertising signs
 checked against registry records. [Universal Software](https://www.uni-yaz.com)
 and ReMap build it for municipalities. I lead the AI side and the five-person
 ReMap partner team.
-
-{{ fig(name="metatwin-replay", caption="An illustration with invented signs, not Samsun imagery. Road finds go into the inventory; shop signs are read and checked against municipal records.", replay=true) }}
 
 ## What I did
 
