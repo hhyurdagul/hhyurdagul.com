@@ -1,30 +1,31 @@
 +++
-title = "Skald — A GUI Framework for Odin"
+title = "Gler — A GUI Framework for Odin"
 description = "A GUI framework for the Odin language that draws every pixel itself, is styled with CSS, and lets AI agents use any app from the command line."
 date = 2026-12-24
 weight = 7
+aliases = ["/projects/skald/"]
 
 [extra]
 group = "Independent"
 hue = 20
-replay = "skald-replay"
-replay_caption = "Real commands and screenshots from Skald's music player example; the replies are shortened. The songs and covers are generated."
-short_title = "Skald"
+replay = "gler-replay"
+replay_caption = "Real commands and screenshots from Gler's music player example; the replies are shortened. The songs and covers are generated."
+short_title = "Gler"
 card_description = "A GUI framework for Odin, styled with CSS and usable by AI agents from the command line."
 status = "Active development"
 role = "Designer and developer"
-repo_url = "https://github.com/hhyurdagul/skald"
+repo_url = "https://github.com/hhyurdagul/gler"
 stack = ["Odin", "wgpu", "SDL3", "WebAssembly", "WebGPU", "Nix"]
 metrics = [
   { value = "8 MB", label = "for the whole music player on Linux" },
   { value = "70 ms", label = "from start to first frame on a laptop" },
   { value = "0 wakeups", label = "while nothing on screen changes" },
 ]
-screenshot = "images/projects/skald-card.png"
-screenshot_alt = "Skald cover: an 8 MB music player with no browser inside, over a drawn app window with one selected row."
+screenshot = "images/projects/gler-card.png"
+screenshot_alt = "Gler cover: an 8 MB music player with no browser inside, over a drawn app window with one selected row."
 +++
 
-Skald is a GUI framework for [Odin](https://odin-lang.org). It has no browser
+Gler is a GUI framework for [Odin](https://odin-lang.org). It has no browser
 engine and no native widgets: it lays out, shapes and draws everything itself,
 and apps are styled with CSS. The same app runs in a window on Linux and in a
 browser. Every app can also be used from the command line, so an AI agent needs
@@ -97,6 +98,6 @@ about 530 nodes on screen.
 | Typing in the search field | 0.41 ms |
 | Web version, compressed | 1.04 MB |
 
-Frame times are Skald's own CPU work for one changed frame.
+Frame times are Gler's own CPU work for one changed frame.
 
 </details>

@@ -257,9 +257,9 @@ def muninn():
         art="".join(parts))
 
 
-# ---------------------------------------------------------------- Skald
+# ---------------------------------------------------------------- Gler
 
-def skald():
+def gler():
     """An app window drawn from plain shapes, with one row picked out."""
     line, pick = "#3A2B33", "#FF8A8A"
     parts = [svg_open(glow("#3A1D26", "#160E12", cx="70%")), f'<rect width="{W}" height="{H}" fill="url(#glow)"/>',
@@ -456,7 +456,7 @@ CARDS = {
     "floodguard": floodguard,
     "metatwin": metatwin,
     "muninn": muninn,
-    "skald": skald,
+    "gler": gler,
     "yazman": yazman,
     "fishometry": fishometry,
     "electricity-forecasting": electricity_forecasting,

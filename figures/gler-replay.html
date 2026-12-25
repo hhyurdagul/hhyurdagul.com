@@ -1,26 +1,26 @@
 <div>
 <style>
-  #fig-skald-replay .stage { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
-  #fig-skald-replay :is(.steps, .screens) { display: grid; overflow: hidden; border-radius: 0.5rem; }
-  #fig-skald-replay :is(.steps, .screens) > * { grid-area: 1 / 1; }
-  #fig-skald-replay .steps { padding: 0.75rem 1rem; background: var(--inset); font: 400 0.8125rem/1.55 var(--font-mono); }
-  #fig-skald-replay .cmd { font-weight: 600; }
-  #fig-skald-replay .cmd::before { content: "$ "; color: var(--accent); }
-  #fig-skald-replay .reply { color: var(--muted); overflow-wrap: anywhere; }
-  #fig-skald-replay .reply.error { color: var(--c-4); }
-  #fig-skald-replay img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; background: #000; }
-  #fig-skald-replay .steps > :not(.now) { visibility: hidden; }
-  #fig-skald-replay .screens > * { transition: opacity 250ms; }
-  #fig-skald-replay .screens > :not(.now) { opacity: 0; }
-  #fig-skald-replay .anim .reply { transition: opacity 150ms; }
-  #fig-skald-replay .anim .reply:not(.on) { opacity: 0; }
-  @media (max-width: 36rem) { #fig-skald-replay .steps { padding: 0.625rem 0.75rem; font-size: 0.75rem; } }
+  #fig-gler-replay .stage { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+  #fig-gler-replay :is(.steps, .screens) { display: grid; overflow: hidden; border-radius: 0.5rem; }
+  #fig-gler-replay :is(.steps, .screens) > * { grid-area: 1 / 1; }
+  #fig-gler-replay .steps { padding: 0.75rem 1rem; background: var(--inset); font: 400 0.8125rem/1.55 var(--font-mono); }
+  #fig-gler-replay .cmd { font-weight: 600; }
+  #fig-gler-replay .cmd::before { content: "$ "; color: var(--accent); }
+  #fig-gler-replay .reply { color: var(--muted); overflow-wrap: anywhere; }
+  #fig-gler-replay .reply.error { color: var(--c-4); }
+  #fig-gler-replay img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; background: #000; }
+  #fig-gler-replay .steps > :not(.now) { visibility: hidden; }
+  #fig-gler-replay .screens > * { transition: opacity 250ms; }
+  #fig-gler-replay .screens > :not(.now) { opacity: 0; }
+  #fig-gler-replay .anim .reply { transition: opacity 150ms; }
+  #fig-gler-replay .anim .reply:not(.on) { opacity: 0; }
+  @media (max-width: 36rem) { #fig-gler-replay .steps { padding: 0.625rem 0.75rem; font-size: 0.75rem; } }
 </style>
 <div class="replay-top">
-  <p class="fig-title">An agent uses a Skald app from the command line</p>
+  <p class="fig-title">An agent uses a Gler app from the command line</p>
   <button class="replay-toggle" type="button" hidden>Pause</button>
 </div>
-<div class="stage" role="img" aria-label="Five commands sent to a music player built with Skald, each with its reply and the screen after it. A misspelled click fails and suggests the right name. Clicking Late Night Drive opens that playlist. Clicking its third row plays Velvet Skyline. Clicking Search and typing night lists the matching albums.">
+<div class="stage" role="img" aria-label="Five commands sent to a music player built with Gler, each with its reply and the screen after it. A misspelled click fails and suggests the right name. Clicking Late Night Drive opens that playlist. Clicking its third row plays Velvet Skyline. Clicking Search and typing night lists the matching albums.">
   <div class="steps">
     <div data-screen="home"><p class="cmd">music ctl click ':text(Late Night Drve)'</p><p class="reply error">error: no node matches ':text(Late Night Drve)' (did you mean 'Late Night Drive'?)</p></div>
     <div data-screen="playlist"><p class="cmd">music ctl click ':text(Late Night Drive)'</p><p class="reply">clicked<br>#playlist-1 class "side-list" → "side-list active"</p></div>
@@ -29,11 +29,11 @@
     <div class="now" data-screen="results"><p class="cmd">music ctl type night</p><p class="reply">typed<br>#search-input text "" → "night"<br>#search-body/text[0] text "Browse all" → "Albums"</p></div>
   </div>
   <div class="screens">
-    <img src="/images/projects/skald/home.webp" data-screen="home" alt="" width="1100" height="720">
-    <img src="/images/projects/skald/playlist.webp" data-screen="playlist" alt="" width="1100" height="720">
-    <img src="/images/projects/skald/playing.webp" data-screen="playing" alt="" width="1100" height="720">
-    <img src="/images/projects/skald/browse.webp" data-screen="browse" alt="" width="1100" height="720">
-    <img class="now" src="/images/projects/skald/results.webp" data-screen="results" alt="" width="1100" height="720">
+    <img src="/images/projects/gler/home.webp" data-screen="home" alt="" width="1100" height="720">
+    <img src="/images/projects/gler/playlist.webp" data-screen="playlist" alt="" width="1100" height="720">
+    <img src="/images/projects/gler/playing.webp" data-screen="playing" alt="" width="1100" height="720">
+    <img src="/images/projects/gler/browse.webp" data-screen="browse" alt="" width="1100" height="720">
+    <img class="now" src="/images/projects/gler/results.webp" data-screen="results" alt="" width="1100" height="720">
   </div>
 </div>
 <script>
