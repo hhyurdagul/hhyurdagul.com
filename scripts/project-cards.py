@@ -279,7 +279,7 @@ def gler():
     parts.append(f'<rect x="612" y="360" width="248" height="248" rx="26" fill="none" stroke="{pick}" stroke-width="6"/>'
                  '<path d="M770 520 l0 74 l20 -18 l14 32 l17 -8 l-14 -31 l27 -3 z" fill="#ffffff" stroke="#160E12" stroke-width="5" stroke-linejoin="round"/></svg>')
     return Card(
-        headline="8 MB",
+        headline="7.5 MB",
         subline="a whole music player, no browser inside",
         bg="#160E12", ink=("#FBF1F3", "#DDC3CB"),
         art="".join(parts))
